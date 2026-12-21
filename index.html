@@ -1,0 +1,911 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#E6E6E8">
+<title>Giliran Sihat</title>
+<meta name="application-name" content="Giliran Sihat">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Giliran Sihat">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="format-detection" content="telephone=no">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icons/icon.svg" type="image/svg+xml">
+<link rel="icon" href="/icons/icon-192.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<meta name="claude:search" content="A clickable demo of a health clinic queue and appointment system, in Malay with an English toggle. Patients book appointments with their MyKad number on a phone portal and check in, the registration counter registers walk-ins and prints queue tickets, doctors and pharmacy call the next number, a TV display announces numbers with a chime and voice, WhatsApp-style notification mockups show the messages patients receive, and an admin dashboard shows waiting times and patients per day. Calm teal clinic look, sample data throughout. Also called e-queue, klinik kesihatan queue system, temujanji online and nombor giliran.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&family=Newsreader:opsz,wght@6..72,400;6..72,500&display=swap">
+<link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/regular/style.css">
+<link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/fill/style.css">
+<style>
+:root{color-scheme:light;
+--bg:#E6E6E8;--panel:#EDEDEF;--card:#F8F8F9;--line:#DCDCE0;--soft:#E9E9EC;--ink:#1C1C1E;--mute:#66666C;
+--pri:#2C2C2E;--prit:#1C1C1E;--mint:#ECECEE;--deep:#2C2C2E;--deeper:#1C1C1E;--tile:#3A3A3C;
+--call:#D4543F;--callt:#A93A28;--calltint:#F7E4DF;--amb:#865A10;--ambtint:#F3EAD8;--ok:#2B7A4B;--oktint:#E2EFE6;--bad:#B3261E;--badtint:#F6E3E1;
+--r:20px;--serif:Newsreader,"Iowan Old Style",Georgia,serif;
+--ease-out:cubic-bezier(.23,1,.32,1);--ease-in-out:cubic-bezier(.77,0,.175,1);
+--glass:linear-gradient(180deg,#FCFCFD,#F2F2F4);
+--shadow:inset 0 1px 0 #fff,0 1px 2px #0000000a,0 10px 24px -14px #00000029}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;color:var(--ink);font:15px/1.5 Figtree,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent;
+ background:radial-gradient(1100px 700px at 10% -10%,#F7F7F8,transparent 60%),radial-gradient(900px 700px at 110% 110%,#D6D6DA,transparent 60%),var(--bg);background-attachment:fixed;min-height:100dvh}
+h1,h2,h3{margin:0;line-height:1.15;font-weight:400}
+h1{font-family:var(--serif);font-size:clamp(28px,3.2vw,38px);letter-spacing:-.015em}
+h2{font-family:var(--serif);font-size:21px;letter-spacing:-.01em}
+h3{font-size:15px;font-weight:600}
+p{margin:0}a{color:var(--ink)}
+button,select,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+/* app frame */
+.app{max-width:1380px;margin:20px auto;display:grid;grid-template-columns:236px minmax(0,1fr);gap:14px;padding:12px;background:#F4F4F5b8;border:1px solid #fff;border-radius:30px;box-shadow:0 40px 80px -40px #00000040,inset 0 1px 0 #fff}
+.side-nav{position:sticky;top:20px;align-self:start;display:flex;flex-direction:column;gap:14px;padding:16px 12px 12px;background:var(--panel);border-radius:22px;max-height:calc(100dvh - 40px);overflow:auto;scrollbar-width:none}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink);padding:0 4px}
+.mark{width:34px;height:34px;border-radius:11px;background:linear-gradient(150deg,#5A5A5E,#1C1C1E);display:grid;place-items:center;flex:none;box-shadow:inset 0 1px 0 #ffffff40}
+.mark svg{width:20px;height:20px}
+.brand b{font-family:var(--serif);font-size:21px;font-weight:500;letter-spacing:-.01em;display:block;line-height:1}
+.brand small{font-size:11px;color:var(--mute)}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tiles a{position:relative;display:grid;justify-items:center;align-content:center;gap:6px;min-height:78px;padding:10px 6px;border-radius:16px;background:var(--glass);box-shadow:var(--shadow);color:var(--ink);text-decoration:none;font-size:13px;font-weight:500;text-align:center;line-height:1.2;transition:transform 160ms var(--ease-out),background-color 150ms ease,color 150ms ease}
+.tiles a i{font-size:20px}
+.tiles a:active{transform:scale(.97)}
+.tiles a[aria-current=page]{background:var(--tile);color:#fff;box-shadow:0 10px 20px -10px #00000080}
+.tiles .badge{position:absolute;top:7px;right:7px}
+.badge{background:var(--call);color:#fff;border-radius:99px;font-size:11px;padding:0 6px;line-height:18px;font-weight:700}
+.tools{display:grid;gap:2px;border-top:1px solid var(--line);padding-top:10px}
+.lnk{display:flex;align-items:center;gap:10px;border:0;background:none;padding:6px 4px;min-height:42px;font-size:13px;color:var(--ink);text-align:start;border-radius:12px;transition:transform 160ms var(--ease-out)}
+.lnk:active{transform:scale(.97)}
+.lnk .ic{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--glass);box-shadow:var(--shadow);flex:none;font-size:15px}
+.clock{font-variant-numeric:tabular-nums;font-weight:600}
+.role{display:grid;gap:4px;font-size:12px;color:var(--mute);padding:4px}
+.role select{border:1px solid var(--line);border-radius:99px;padding:6px 12px;min-height:40px;font-size:14px;background:#fff}
+.seg{display:flex;background:var(--soft);border-radius:99px;padding:3px;margin:4px}
+.seg button{flex:1;border:0;background:none;border-radius:99px;padding:6px 12px;min-height:34px;font-size:13px;color:var(--mute);font-weight:600;transition:background-color 150ms ease,color 150ms ease}
+.seg button[aria-pressed=true]{background:#fff;color:var(--ink);box-shadow:0 1px 3px #0000001f}
+.promo{margin-top:auto;border-radius:16px;padding:14px;background:linear-gradient(135deg,#FFFFFF,#E9E4DD);box-shadow:var(--shadow);font-size:12px;color:var(--mute);display:grid;gap:4px}
+.promo b{font-family:var(--serif);font-weight:500;font-size:18px;color:var(--ink)}
+main{display:grid;gap:12px;align-content:start;padding:2px 2px 6px}
+/* page head */
+.hero{display:flex;justify-content:space-between;align-items:flex-end;gap:14px;flex-wrap:wrap;padding:10px 8px 4px}
+.hero .ag{font-size:13px;color:var(--mute);display:flex;gap:6px;align-items:center;margin-bottom:4px}
+.hero p{color:var(--mute);max-width:72ch;font-size:14px;margin-top:6px}
+.hero-r{display:flex;gap:8px;flex-wrap:wrap}
+.pill,.sample{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:500;background:var(--glass);box-shadow:var(--shadow);border-radius:99px;padding:8px 14px;white-space:nowrap}
+.card{background:var(--glass);border:1px solid #ffffffc0;border-radius:var(--r);padding:18px;box-shadow:var(--shadow)}
+.grid{display:grid;gap:12px}
+.g2{grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));align-items:start}
+.g3{grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+.g4{grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr))}
+.side{grid-template-columns:minmax(0,1fr) minmax(0,1.4fr)}
+@media(max-width:1100px){.side{grid-template-columns:minmax(0,1fr)}}
+.head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.head p,.note{color:var(--mute);font-size:13px}
+.head p{margin-top:2px}
+.kpi span{display:flex;gap:6px;align-items:center;color:var(--mute);font-size:13px}
+.kpi b{display:block;font-family:var(--serif);font-weight:400;font-size:clamp(28px,2.8vw,36px);letter-spacing:-.02em;line-height:1.15;margin-top:6px;font-variant-numeric:tabular-nums lining-nums}
+.kpi small{color:var(--mute);font-size:12px}
+.kpi.hi{background:var(--tile);border-color:var(--tile);color:#fff;box-shadow:0 14px 28px -16px #00000099}.kpi.hi span,.kpi.hi small{color:#C9C9CE}
+/* buttons */
+.btn{white-space:nowrap;border:0;border-radius:99px;padding:10px 18px;min-height:44px;font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:8px;font-size:14px;background:var(--glass);box-shadow:var(--shadow);color:var(--ink);transition:transform 160ms var(--ease-out),background-color 150ms ease}
+.row>.btn{min-width:max-content}
+.btn:active{transform:scale(.97)}
+.btn.pri{background:var(--pri);color:#fff;box-shadow:0 8px 18px -10px #000000a0}
+.btn.call{background:var(--call);color:#fff;box-shadow:0 10px 22px -12px #d4543fcc}
+.btn.line{background:#fff;box-shadow:0 0 0 1px var(--line)}
+.btn.no{background:var(--badtint);color:var(--bad);box-shadow:none}
+.btn.sm{min-height:36px;padding:6px 14px;font-size:13px}
+.btn.big{min-height:62px;font-size:18px;padding:12px 24px}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+@media(hover:hover) and (pointer:fine){.btn.pri:hover{background:#000}.btn.call:hover{background:var(--callt)}.tiles a:not([aria-current]):hover,.btn.line:hover,.chip:not([aria-pressed=true]):hover{background:#fff}.lnk:hover .ic{background:#fff}}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{border:0;background:var(--glass);box-shadow:var(--shadow);border-radius:99px;padding:6px 12px;min-height:34px;font-size:13px;transition:transform 160ms var(--ease-out)}
+.chip:active{transform:scale(.97)}
+.chip b{font-weight:600;color:var(--mute);margin-inline-start:2px}
+.chip[aria-pressed=true]{background:var(--tile);color:#fff}.chip[aria-pressed=true] b{color:#C9C9CE}
+.st{display:inline-flex;align-items:center;gap:6px;border-radius:99px;padding:2px 10px;font-size:12px;font-weight:600;white-space:nowrap;background:var(--soft);color:var(--mute)}
+.st::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.st.w{background:var(--ambtint);color:var(--amb)}.st.c,.st.fc{background:var(--calltint);color:var(--callt)}.st.f{background:#E3E3E7;color:#46464B}.st.d{background:var(--oktint);color:var(--ok)}.st.nsx,.st.batal{background:var(--badtint);color:var(--bad)}.st.tempah{background:#E3E3E7;color:#46464B}.st.hadir{background:var(--oktint);color:var(--ok)}
+.tag{font-size:11px;font-weight:600;border-radius:99px;padding:1px 8px;background:var(--soft);color:var(--mute);white-space:nowrap}
+.tag.pri{background:var(--ambtint);color:var(--amb)}
+.tag.tj{background:#E3E3E7;color:#46464B}
+.tno{font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:.02em}
+.act{display:inline-flex;gap:6px;align-items:center;font-weight:500}
+.mono{font:12px ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--mute)}
+/* tables */
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:start;font-weight:500;color:var(--mute);font-size:12px;padding:8px 10px;border-bottom:1px solid var(--line)}
+td{padding:11px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
+tbody tr:last-child td{border-bottom:0}
+.num{text-align:end;font-variant-numeric:tabular-nums;white-space:nowrap}
+.sub{display:block;font-size:12px;color:var(--mute)}
+.scroll{overflow-x:auto}
+/* forms */
+form.f{display:grid;gap:12px}
+label{display:grid;gap:5px;font-size:13px;color:var(--mute);font-weight:500}
+input,select,textarea{border:1px solid var(--line);border-radius:14px;padding:10px 12px;background:#fff;font-size:16px;color:var(--ink);min-height:44px;width:100%;transition:box-shadow 150ms ease,border-color 150ms ease}
+input:focus,select:focus,textarea:focus{border-color:#8E8E93;outline:0;box-shadow:0 0 0 3px #1c1c1e14}
+.r2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:12px}
+.vit{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,104px),1fr));gap:10px}
+.hint{padding:10px 14px;border-radius:14px;background:#fff;box-shadow:0 0 0 1px var(--line);color:var(--ink);font-size:13px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.hint.bad{background:var(--badtint);color:var(--bad);box-shadow:none}
+.empty{padding:26px;text-align:center;color:var(--mute);font-size:14px}
+/* list rows */
+.li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:11px 0;border-bottom:1px solid var(--line)}
+.li:last-child{border:0}
+.li .tno{font-size:17px;min-width:58px}
+.li .who b{font-weight:600;display:block}
+/* station */
+.now{border-radius:22px;background:linear-gradient(150deg,#FFFFFF 0%,#EEECE8 50%,#DDDAD4 100%);border:1px solid #fff;box-shadow:var(--shadow);color:var(--ink);padding:22px;display:grid;gap:14px}
+.now .bn{font-family:var(--serif);font-size:clamp(60px,9vw,92px);font-weight:400;line-height:.95;letter-spacing:-.02em;font-variant-numeric:tabular-nums lining-nums}
+.now .meta{color:var(--mute);font-size:13px}
+.now .btn.ok{background:var(--pri);color:#fff}
+.now.idle{background:var(--glass)}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,130px),1fr));gap:10px;font-size:14px}
+.facts span{display:block;color:var(--mute);font-size:12px}
+.facts.lite b{font-weight:600}
+.stn{display:flex;gap:8px;flex-wrap:wrap}
+.stn button{border:0;background:var(--glass);box-shadow:var(--shadow);border-radius:16px;padding:9px 14px;min-height:46px;text-align:start;font-size:14px;line-height:1.25;transition:transform 160ms var(--ease-out)}
+.stn button:active{transform:scale(.97)}
+.stn button small{display:block;color:var(--mute);font-size:12px}
+.stn button[aria-pressed=true]{background:var(--tile);color:#fff}.stn button[aria-pressed=true] small{color:#C9C9CE}
+/* charts */
+.bars{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px;align-items:end;height:200px;margin-top:6px}
+.bars div{display:flex;flex-direction:column;justify-content:end;align-items:center;height:100%;gap:5px;font-size:11px;color:var(--mute);position:relative;line-height:1.2}
+.bars i{display:block;width:8px;border-radius:99px;background:#A9A9AF}
+.bars .today i{background:var(--ink);width:10px}
+.bars .today em{background:var(--ink);color:#fff;border-radius:99px;padding:1px 7px}
+.bars .off i{background:repeating-linear-gradient(135deg,var(--line) 0 3px,transparent 3px 6px);height:8px!important}
+.bars em{font-style:normal;font-size:11px;color:var(--ink);font-weight:600;font-variant-numeric:tabular-nums}
+.hb{display:grid;grid-template-columns:minmax(0,10em) minmax(0,1fr) 4.5em;gap:12px;align-items:center;padding:7px 0;font-size:13px}
+.hb .t{height:8px;border-radius:99px;background:#E1E1E5;overflow:hidden}.hb .t i{display:block;height:100%;border-radius:99px;background:var(--tile)}
+.hb .t i.warn{background:var(--call)}
+.hb b.num{font-family:var(--serif);font-weight:400;font-size:17px}
+/* portal phone */
+.phone{width:min(100%,390px);margin:auto;border-radius:40px;background:#1C1C1E;padding:10px;box-shadow:0 30px 60px -28px #00000080}
+.screen{border-radius:31px;background:#F6F6F7;min-height:640px;overflow:hidden;display:flex;flex-direction:column}
+.sbar{display:flex;justify-content:space-between;padding:10px 22px 4px;font-size:13px;font-weight:600}
+.ptop{padding:10px 18px 18px;background:linear-gradient(160deg,#4A4A4E,#1C1C1E);color:#fff;display:grid;gap:4px}
+.ptop b{font-family:var(--serif);font-weight:400;font-size:24px!important}
+.ptop small{color:#C9C9CE}
+.pbody{padding:16px;display:grid;gap:12px;flex:1;align-content:start}
+.pcard{background:#fff;border:1px solid var(--line);border-radius:18px;padding:14px;display:grid;gap:8px}
+.myq{background:linear-gradient(150deg,#fff,#ECEAE6);text-align:center}
+.myq .bn{font-family:var(--serif);font-size:66px;font-weight:400;line-height:1;color:var(--ink);letter-spacing:-.02em}
+.myq.called{background:var(--call);color:#fff;border-color:var(--call);animation:pulse 1.4s infinite}
+.myq.called .bn{color:#fff}
+@keyframes pulse{50%{box-shadow:0 0 0 10px #d4543f33}}
+.slots{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.slots button{border:1px solid var(--line);background:#fff;border-radius:99px;min-height:40px;font-size:13px;font-variant-numeric:tabular-nums}
+.slots button[aria-pressed=true]{background:var(--tile);border-color:var(--tile);color:#fff;font-weight:700}
+.slots button:disabled{background:var(--soft);color:#A1A1A6;text-decoration:line-through;cursor:not-allowed}
+.days{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;scrollbar-width:thin}
+.days button{flex:none;border:1px solid var(--line);background:#fff;border-radius:16px;width:58px;padding:6px 0;line-height:1.2;font-size:12px;color:var(--mute)}
+.days button b{display:block;font-family:var(--serif);font-weight:400;font-size:20px;color:var(--ink)}
+.days button[aria-pressed=true]{background:var(--tile);border-color:var(--tile);color:#C9C9CE}.days button[aria-pressed=true] b{color:#fff}
+.steps{display:flex;gap:6px}.steps i{flex:1;height:4px;border-radius:9px;background:var(--line)}.steps i.on{background:var(--ink)}
+.portal-wrap{display:grid;grid-template-columns:minmax(0,390px) minmax(0,1fr);gap:20px;align-items:start}
+@media(max-width:980px){.portal-wrap{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:480px){.phone{padding:0;border-radius:0;background:none;box-shadow:none}.screen{border-radius:20px;min-height:0;border:1px solid var(--line)}.sbar{display:none}}
+/* chat (WhatsApp-style mockup keeps its own colours) */
+.chat{background:#E9E3D9;background-image:radial-gradient(#d8d0c3 1px,transparent 1.2px);background-size:16px 16px;flex:1;padding:14px 12px;display:flex;flex-direction:column;gap:8px;overflow-y:auto;max-height:560px}
+.chead{display:flex;align-items:center;gap:10px;padding:10px 14px;background:#0F5F57;color:#fff}
+.chead .av{width:36px;height:36px;border-radius:50%;background:#fff;display:grid;place-items:center}
+.chead small{display:block;color:#BFE6DE;font-size:12px}
+.bub{align-self:flex-start;max-width:86%;background:#fff;border-radius:4px 14px 14px 14px;padding:8px 10px 6px;font-size:14px;line-height:1.45;box-shadow:0 1px 1px #0000001a;white-space:pre-line}
+.bub small{display:block;text-align:end;color:#7b8a8d;font-size:11px;margin-top:2px}
+.bub b{font-weight:700}
+.dayl{align-self:center;background:#fff;color:#5d6b6e;font-size:12px;border-radius:8px;padding:3px 10px;box-shadow:0 1px 1px #0000001a}
+.tpl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:11px 0;border-bottom:1px solid var(--line)}
+.tpl:last-child{border:0}
+.sw{appearance:none;width:46px;height:28px;min-height:0;border-radius:99px;background:#D1D1D6;position:relative;cursor:pointer;border:0;padding:0;transition:background-color 150ms ease}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:transform 200ms var(--ease-out);box-shadow:0 1px 2px #0003}
+.sw:checked{background:var(--tile)}.sw:checked::after{transform:translateX(18px)}
+/* TV */
+.tv{background:radial-gradient(120% 90% at 0% 0%,#45454A,#161618 62%);color:#fff;border-radius:24px;overflow:hidden;display:grid;grid-template-rows:auto 1fr auto;min-height:620px}
+.tv.full{border-radius:0;min-height:100vh}
+.tvh{display:flex;align-items:center;gap:14px;padding:16px 24px;border-bottom:1px solid #ffffff1a;flex-wrap:wrap}
+.tvh .clk{margin-inline-start:auto;font-size:30px;font-weight:600;font-variant-numeric:tabular-nums}
+.tvh .clk small{display:block;font-size:13px;font-weight:500;color:#B9B9BE;text-align:end}
+.tvb{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:18px;padding:20px 24px}
+@media(max-width:900px){.tvb{grid-template-columns:minmax(0,1fr)}}
+.big{border-radius:22px;background:#ffffff10;border:1px solid #ffffff22;display:grid;place-items:center;text-align:center;padding:24px;gap:6px;align-content:center}
+.big .lb{text-transform:uppercase;letter-spacing:.14em;font-size:14px;color:#B9B9BE;font-weight:600}
+.big .bn{font-size:clamp(90px,15vw,180px);font-weight:800;line-height:.95;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.big .rm{font-size:clamp(24px,3.2vw,38px);font-weight:700;color:#FFB4A8;display:flex;gap:10px;align-items:center}
+.big.flash{animation:flash 1s 3}
+@keyframes flash{0%,100%{background:#ffffff10}40%{background:#D4543F}}
+.tvs{display:grid;gap:10px;align-content:start}
+.tvs .r{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;background:#ffffff0d;border-radius:14px;padding:12px 16px;gap:10px}
+.tvs .r b{font-size:30px;font-weight:800;font-variant-numeric:tabular-nums}
+.tvs .r span{font-size:17px;font-weight:600}.tvs .r small{display:block;color:#B9B9BE;font-size:13px;font-weight:400}
+.tvs .r.hot{background:#D4543F33;outline:2px solid #D4543F}
+.nextq{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:10px}
+.nextq div{background:#ffffff0d;border-radius:14px;padding:10px 14px;font-size:14px;color:#B9B9BE}
+.nextq div b{display:block;color:#fff;font-size:20px;font-variant-numeric:tabular-nums;letter-spacing:.02em}
+.tick{background:#ffffff14;overflow:hidden;white-space:nowrap;padding:12px 0;font-size:17px}
+.tick span{display:inline-block;padding-inline-start:100%;animation:tick 48s linear infinite}
+@keyframes tick{to{transform:translateX(-100%)}}
+.tvctl{display:flex;gap:8px;flex-wrap:wrap}
+.tvctl .btn{background:#ffffff1f;color:#fff;min-height:40px;box-shadow:none}
+.tvctl .btn[aria-pressed=true]{background:#fff;color:var(--ink)}
+/* slip */
+.slip{width:min(100%,300px);margin:auto;background:#fff;border:1px dashed #A1A1A6;border-radius:6px;padding:18px;text-align:center;display:grid;gap:6px;font-size:14px;color:#1C1C1E}
+.slip .bn{font-size:64px;font-weight:800;line-height:1;letter-spacing:-.02em}
+.slip hr{border:0;border-top:1px dashed #A1A1A6;width:100%;margin:6px 0}
+.qr{width:96px;height:96px;margin:auto}
+dialog{border:0;border-radius:24px;padding:0;background:var(--card);color:var(--ink);width:min(560px,calc(100% - 24px));max-height:calc(100dvh - 24px);box-shadow:0 30px 60px -20px #00000066}
+dialog[open]{animation:dlgIn 220ms var(--ease-out)}
+@keyframes dlgIn{from{opacity:0;transform:scale(.96)}}
+dialog::backdrop{background:#1c1c1e8c;backdrop-filter:blur(4px)}
+.dlg{padding:20px;display:grid;gap:16px}
+.dlg header{display:flex;gap:12px;align-items:start;justify-content:space-between}
+.x{border:0;background:var(--soft);width:40px;height:40px;border-radius:50%;flex:none;font-size:18px;display:grid;place-items:center}
+.toast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,120px);opacity:0;visibility:hidden;background:var(--tile);color:#fff;padding:12px 18px;border-radius:99px;font-size:14px;z-index:20;max-width:calc(100% - 24px);transition:transform 260ms var(--ease-out),opacity 200ms ease,visibility 260ms;box-shadow:0 14px 30px -12px #000000a0;display:flex;gap:8px;align-items:center}
+.toast.on{transform:translate(-50%,0);opacity:1;visibility:visible}
+body.tvmode .side-nav{display:none}body.tvmode .app{display:block;max-width:none;margin:0;padding:0;border:0;border-radius:0;background:none;box-shadow:none}body.tvmode main{padding:0}
+@media(max-width:860px){
+ .app{grid-template-columns:minmax(0,1fr);margin:0;padding:10px;border:0;border-radius:0;background:none;box-shadow:none}
+ .side-nav{position:relative;top:0;max-height:none;padding:12px;gap:10px}
+ .tiles{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:max-content;overflow-x:auto;scrollbar-width:none;margin:0 -12px;padding:2px 12px 6px}
+ .tiles a{min-height:44px;grid-auto-flow:column;gap:7px;padding:8px 14px;border-radius:99px;font-size:13px}
+ .tiles a i{font-size:17px}.tiles .badge{position:static}
+ .tools{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px}
+ .role{grid-auto-flow:column;align-items:center}.seg{margin:0}
+ .promo{display:none}
+}
+@media(max-width:640px){
+ .card{padding:14px}.hero{padding:6px 4px 0}
+ .stack thead{display:none}.stack tr{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:2px 10px;padding:10px 0;border-bottom:1px solid var(--line)}.stack td{border:0;padding:0}
+ .stack td.c1{grid-row:1/3}.stack td.hide{display:none}
+ .hb{grid-template-columns:minmax(0,7em) minmax(0,1fr) 3.5em}
+ .tvh .clk{font-size:22px}
+}
+/* motion: page enter, scroll reveal, press + state feedback */
+.slots button,.days button,.pcard[data-bsvc],.x,.seg button{transition:transform 160ms var(--ease-out),background-color 150ms ease,color 150ms ease}
+.slots button:not(:disabled):active,.days button:active,.pcard[data-bsvc]:active,.x:active,.seg button:active{transform:scale(.96)}
+@media(prefers-reduced-motion:no-preference){
+ main.pg-in{animation:pgIn 300ms var(--ease-out)}
+ @keyframes pgIn{from{opacity:0;translate:0 10px}}
+ .bn.pop,.hint.pop{animation:pop 380ms var(--ease-out)}
+ @keyframes pop{from{opacity:0;scale:.94;filter:blur(4px)}}
+ @supports (animation-timeline:view()){
+  main .card,main .now,main .phone{animation:reveal linear both;animation-timeline:view();animation-range:entry 0% entry 55%}
+  @keyframes reveal{from{opacity:0;translate:0 28px;scale:.98}}
+ }
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition-property:opacity,background-color,color!important}}
+</style>
+<link rel="stylesheet" href="/pwa.css">
+</head>
+<body>
+<div class="app">
+<aside class="side-nav">
+ <a class="brand" href="#portal" aria-label="Giliran Sihat">
+  <span class="mark"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6z" fill="#fff" opacity=".95"/><path d="M4 12h4l1.6-3 2.4 6 1.8-3H20" stroke="#2C2C2E" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+  <span><b>giliran sihat</b><small id="bsub"></small></span>
+ </a>
+ <nav class="tiles" id="tabs"></nav>
+ <div class="tools">
+  <label class="role"><span id="roleLbl"></span><select id="role"></select></label>
+  <div class="seg" role="group" aria-label="Bahasa / Language"><button data-lang="ms" id="lang-ms">BM</button><button data-lang="en" id="lang-en">EN</button></div>
+  <span class="lnk" id="clock" title=""><span class="ic"><i class="ph ph-clock"></i></span><span class="clock"></span></span>
+  <button class="lnk" id="fast"><span class="ic"><i class="ph ph-fast-forward"></i></span><span></span></button>
+  <button class="lnk" id="reset"><span class="ic"><i class="ph ph-arrow-counter-clockwise"></i></span><span></span></button>
+ </div>
+ <div class="promo"><b>AR EENERGY</b><span id="foot"></span></div>
+</aside>
+<main id="main"></main>
+</div>
+<dialog id="dlg"><div class="dlg" id="dlgBody"></div></dialog>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+/* ---------- constants ---------- */
+const TODAY='2026-12-18';
+const OPEN=480, CLOSE_WD=17*60, CLOSE_SAT=13*60;
+const KEY='giliran-sihat-v1';
+const W=(ms,en)=>lang==='ms'?ms:en;
+const SVC={
+ A:{ms:'Rawatan Am',en:'General outpatient',avg:9,ic:'ph-stethoscope'},
+ B:{ms:'Kesihatan Ibu & Anak',en:'Maternal & child health',avg:12,ic:'ph-baby'},
+ C:{ms:'Pergigian',en:'Dental',avg:15,ic:'ph-tooth'}
+};
+const STN=[
+ {id:'b1',ms:'Bilik 1',en:'Room 1',svc:'A',who:'Dr. Aisyah binti Rahman'},
+ {id:'b2',ms:'Bilik 2',en:'Room 2',svc:'A',who:'Dr. Kumaresan a/l Muthu'},
+ {id:'b3',ms:'Bilik KIA',en:'MCH room',svc:'B',who:'Jururawat Faridah binti Ismail'},
+ {id:'b4',ms:'Bilik Pergigian',en:'Dental room',svc:'C',who:'Dr. Tan Wei Ling'},
+ {id:'f1',ms:'Kaunter Farmasi 1',en:'Pharmacy counter 1',svc:'F',who:'Nadia binti Yusof (Farmasi)'},
+ {id:'f2',ms:'Kaunter Farmasi 2',en:'Pharmacy counter 2',svc:'F',who:'Hafiz bin Rosli (Farmasi)'}
+];
+const PRI={0:{ms:'Tiada',en:'None'},1:{ms:'Warga emas',en:'Senior citizen'},2:{ms:'OKU',en:'Person with disability'},3:{ms:'Ibu mengandung',en:'Pregnant mother'}};
+const ROLES={pesakit:{ms:'Pesakit',en:'Patient',home:'portal'},kaunter:{ms:'Kaunter pendaftaran',en:'Registration counter',home:'kaunter'},doktor:{ms:'Doktor / bilik rawatan',en:'Doctor / treatment room',home:'bilik'},farmasi:{ms:'Farmasi',en:'Pharmacy',home:'bilik'},admin:{ms:'Pentadbir klinik',en:'Clinic admin',home:'papan'}};
+const TABS=[['portal','ph-device-mobile',{ms:'Portal pesakit',en:'Patient portal'}],['kaunter','ph-identification-card',{ms:'Kaunter',en:'Counter'}],['bilik','ph-door-open',{ms:'Bilik rawatan',en:'Treatment room'}],['tv','ph-television-simple',{ms:'Paparan TV',en:'TV display'}],['mesej','ph-chat-circle-dots',{ms:'Notifikasi',en:'Notifications'}],['papan','ph-chart-line-up',{ms:'Papan pemuka',en:'Dashboard'}],['audit','ph-shield-check',{ms:'Log audit',en:'Audit log'}]];
+const HERO={
+ portal:[{ms:'Tempah temujanji dengan MyKad.',en:'Book an appointment with your MyKad.'},{ms:'Pesakit tempah slot, daftar masuk dari telefon apabila tiba, dan jejak nombor giliran secara langsung. Cuba IC contoh yang disediakan.',en:'Patients book a slot, check in from their phone on arrival, and follow their queue number live. Try the sample IC provided.'}],
+ kaunter:[{ms:'Kaunter pendaftaran.',en:'Registration counter.'},{ms:'Daftar pesakit walk-in, daftar masuk temujanji dan cetak tiket giliran. Keutamaan untuk warga emas, OKU dan ibu mengandung.',en:'Register walk-ins, check in appointments and print queue tickets. Priority for seniors, people with disabilities and pregnant mothers.'}],
+ bilik:[{ms:'Panggil nombor seterusnya.',en:'Call the next number.'},{ms:'Pilih bilik atau kaunter farmasi. Setiap panggilan keluar di paparan TV dan dihantar ke telefon pesakit.',en:'Pick a room or pharmacy counter. Every call shows on the TV display and is sent to the patient\'s phone.'}],
+ tv:[{ms:'Paparan giliran di ruang menunggu.',en:'Waiting area queue display.'},{ms:'Buka di TV dan tekan skrin penuh. Hidupkan bunyi untuk loceng dan suara panggilan. Mod simulasi menggerakkan giliran sendiri.',en:'Open it on a TV and go full screen. Turn on sound for the chime and voice call. Simulation mode moves the queue by itself.'}],
+ mesej:[{ms:'Notifikasi gaya WhatsApp.',en:'WhatsApp-style notifications.'},{ms:'Contoh mesej yang diterima pesakit: pengesahan tempahan, peringatan, giliran hampir, panggilan dan ubat sedia. Ini mockup, tiada mesej sebenar dihantar.',en:'Sample messages patients receive: booking confirmation, reminder, turn coming up, call and medicine ready. This is a mockup, no real messages are sent.'}],
+ papan:[{ms:'Prestasi klinik hari ini.',en:'Clinic performance today.'},{ms:'Masa menunggu, pesakit sehari, beban bilik, kadar tidak hadir dan diagnosis paling kerap. Angka berubah apabila anda memanggil dan mendaftar pesakit.',en:'Waiting times, patients per day, room load, no-show rate and the most common diagnoses. Numbers change as you call and register patients.'}],
+ audit:[{ms:'Log audit.',en:'Audit log.'},{ms:'Setiap pendaftaran, panggilan dan nota konsultasi direkod dengan masa dan pengguna. Setiap baris dipaut kepada baris sebelumnya (contoh konsep). Boleh dimuat turun sebagai CSV.',en:'Every registration, call and consultation note is recorded with the time and the user. Each row is chained to the one before it (a demo of the idea). Downloadable as CSV.'}]
+};
+
+/* consultation notes + audit */
+const DX={
+ A:[['J06.9',{ms:'Jangkitan saluran pernafasan atas',en:'Upper respiratory tract infection'}],['J02.9',{ms:'Radang tekak',en:'Acute pharyngitis'}],['I10',{ms:'Darah tinggi',en:'Hypertension'}],['E11.9',{ms:'Kencing manis jenis 2',en:'Type 2 diabetes'}],['R10.4',{ms:'Sakit perut',en:'Abdominal pain'}],['A09',{ms:'Cirit-birit dan gastroenteritis',en:'Diarrhoea and gastroenteritis'}],['L30.9',{ms:'Dermatitis',en:'Dermatitis'}],['R51',{ms:'Sakit kepala',en:'Headache'}]],
+ B:[['Z34.9',{ms:'Pemantauan kehamilan biasa',en:'Supervision of normal pregnancy'}],['Z23',{ms:'Imunisasi',en:'Immunisation'}],['Z00.1',{ms:'Pemeriksaan kesihatan kanak-kanak',en:'Child health check'}],['Z39.2',{ms:'Pemeriksaan pascanatal',en:'Postnatal check'}]],
+ C:[['K02.9',{ms:'Karies gigi',en:'Dental caries'}],['K03.6',{ms:'Karang gigi',en:'Dental calculus'}],['K05.1',{ms:'Radang gusi kronik',en:'Chronic gingivitis'}],['Z01.2',{ms:'Pemeriksaan gigi',en:'Dental examination'}]]};
+/* sample diagnosis + medicine per complaint, same order as COMPL */
+const SAMPLE={
+ A:[['J06.9','Paracetamol 500 mg, ubat batuk'],['I10','Amlodipine 5 mg'],['J02.9','Paracetamol 500 mg, lozenges'],['E11.9','Metformin 500 mg'],['R10.4','Hyoscine 10 mg'],['L30.9','Hydrocortisone 1% cream'],['R51','Paracetamol 500 mg'],['A09','ORS']],
+ B:[['Z34.9','Asid folik, zat besi'],['Z23',''],['Z00.1',''],['Z39.2','Zat besi']],
+ C:[['K02.9','Paracetamol 500 mg'],['K03.6',''],['K02.9','Amoxicillin 500 mg, paracetamol'],['Z01.2','']]};
+const SNOTE={A:{ms:'Pemeriksaan fizikal selain aduan dalam had normal. Nasihat rehat dan minum air. Susulan jika tidak pulih dalam 3 hari.',en:'Physical exam normal apart from the complaint. Advised rest and fluids. Return if not better in 3 days.'},B:{ms:'Ibu dan anak dalam keadaan baik. Nasihat pemakanan diberi. Temujanji susulan mengikut jadual.',en:'Mother and child well. Nutrition advice given. Next visit as scheduled.'},C:{ms:'Pemeriksaan mulut selesai. Nasihat penjagaan gigi diberi.',en:'Oral exam done. Dental care advice given.'}};
+const ACT={reg:{ms:'Walk-in didaftar',en:'Walk-in registered',ic:'ph-ticket'},chk:{ms:'Temujanji didaftar masuk',en:'Appointment checked in',ic:'ph-map-pin'},book:{ms:'Temujanji ditempah',en:'Appointment booked',ic:'ph-calendar-plus'},cancel:{ms:'Temujanji dibatalkan',en:'Appointment cancelled',ic:'ph-calendar-x'},call:{ms:'Pesakit dipanggil',en:'Patient called',ic:'ph-megaphone'},recall:{ms:'Panggilan diulang',en:'Call repeated',ic:'ph-speaker-high'},fin:{ms:'Rawatan selesai',en:'Visit finished',ic:'ph-check-circle'},ns:{ms:'Ditanda tidak hadir',en:'Marked no-show',ic:'ph-user-minus'},note:{ms:'Nota konsultasi disimpan',en:'Consultation note saved',ic:'ph-notepad'},tpl:{ms:'Tetapan mesej ditukar',en:'Message setting changed',ic:'ph-sliders'}};
+const RS={pesakit:{ms:'Pesakit',en:'Patient'},kaunter:{ms:'Kaunter',en:'Counter'},doktor:{ms:'Doktor',en:'Doctor'},farmasi:{ms:'Farmasi',en:'Pharmacy'},admin:{ms:'Pentadbir',en:'Admin'},sys:{ms:'Sistem',en:'System'}};
+const STAFF={kaunter:'Norsyafiqah binti Hamid',admin:'Rohani binti Salleh'};
+const TIPS={ms:['Minum sekurang-kurangnya 8 gelas air sehari.','Imunisasi anak ikut jadual. Bawa buku rekod kesihatan anak.','Sila pakai pelitup muka jika anda batuk atau demam.','Saringan kesihatan percuma untuk umur 40 tahun ke atas di Bilik 1.','Bawa ubat lama anda semasa temujanji susulan.','Tempah temujanji dalam talian untuk kurangkan masa menunggu.'],
+ en:['Drink at least 8 glasses of water a day.','Keep your child\'s vaccinations on schedule. Bring their health record book.','Please wear a face mask if you have a cough or fever.','Free health screening for ages 40 and above in Room 1.','Bring your old medicine to follow-up appointments.','Book online to cut your waiting time.']};
+const MONTHS={ms:['Jan','Feb','Mac','Apr','Mei','Jun','Jul','Ogo','Sep','Okt','Nov','Dis'],en:['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec']};
+const DAYS={ms:['Ahd','Isn','Sel','Rab','Kha','Jum','Sab'],en:['Sun','Mon','Tue','Wed','Thu','Fri','Sat']};
+const STL={w:{ms:'Menunggu',en:'Waiting'},c:{ms:'Dalam rawatan',en:'With doctor'},f:{ms:'Menunggu farmasi',en:'Waiting for pharmacy'},fc:{ms:'Di farmasi',en:'At pharmacy'},d:{ms:'Selesai',en:'Done'},x:{ms:'Tidak hadir',en:'No-show'},
+ tempah:{ms:'Ditempah',en:'Booked'},hadir:{ms:'Sudah daftar',en:'Checked in'},batal:{ms:'Dibatalkan',en:'Cancelled'}};
+const TPL={book:{ms:'Pengesahan tempahan',en:'Booking confirmation'},rem:{ms:'Peringatan sehari sebelum',en:'Reminder a day before'},tiket:{ms:'Nombor giliran dikeluarkan',en:'Queue number issued'},near:{ms:'Giliran hampir (3 lagi)',en:'Turn coming up (3 left)'},call:{ms:'Nombor dipanggil',en:'Number called'},farm:{ms:'Ubat sedia di farmasi',en:'Medicine ready at pharmacy'},survey:{ms:'Tinjauan kepuasan',en:'Satisfaction survey'}};
+
+/* ---------- helpers ---------- */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const L=o=>o?(typeof o==='string'?o:o[lang]):'';
+const hm=m=>{m=Math.floor(m);return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')};
+const pd=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(Date.UTC(y,m-1,d))};
+const ds=d=>d.toISOString().slice(0,10);
+const addD=(s,n)=>{const d=pd(s);d.setUTCDate(d.getUTCDate()+n);return ds(d)};
+const dow=s=>pd(s).getUTCDay();
+const fD=s=>{const d=pd(s);return `${DAYS[lang][d.getUTCDay()]}, ${d.getUTCDate()} ${MONTHS[lang][d.getUTCMonth()]} ${d.getUTCFullYear()}`};
+const fDs=s=>{const d=pd(s);return `${d.getUTCDate()} ${MONTHS[lang][d.getUTCMonth()]}`};
+const mins=n=>{n=Math.max(0,Math.round(n));return n<60?n+' min':Math.floor(n/60)+W(' j ',' h ')+(n%60)+' min'};
+const icFmt=s=>{const d=String(s).replace(/\D/g,'').slice(0,12);return d.length>8?d.slice(0,6)+'-'+d.slice(6,8)+'-'+d.slice(8):d.length>6?d.slice(0,6)+'-'+d.slice(6):d};
+const icMask=s=>s.slice(0,6)+'-**-**'+s.slice(-2);
+function icInfo(ic){const d=ic.replace(/\D/g,'');if(d.length!==12)return null;const yy=+d.slice(0,2),mm=+d.slice(2,4),dd=+d.slice(4,6);if(mm<1||mm>12||dd<1||dd>31)return null;const y=yy>26?1900+yy:2000+yy;const age=2026-y-((mm>12||(mm===12&&dd>18))?1:0);return {age,male:+d[11]%2===1}}
+const hash=s=>{let h=2166136261;for(const c of s)h=Math.imul(h^c.charCodeAt(0),16777619);return h>>>0};
+function rng(seed){return ()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const isOpen=s=>dow(s)!==0;
+const closeOf=s=>dow(s)===6?CLOSE_SAT:CLOSE_WD;
+
+/* ---------- seed ---------- */
+const NAMES=[['Siti Hajar binti Kamal',0],['Ahmad Firdaus bin Zainal',1],['Lim Chee Keong',1],['Nur Aqilah binti Rosli',0],['Rajeswari a/p Subramaniam',0],['Mohd Hafizi bin Abdullah',1],['Wong Mei Yee',0],['Hassan bin Ibrahim',1],['Kavitha a/p Ramasamy',0],['Muhammad Danial bin Azman',1],['Tan Soo Lin',0],['Zulkifli bin Mat Saad',1],['Nurul Izzah binti Hamdan',0],['Arjun a/l Krishnan',1],['Fatimah binti Che Mat',0],['Chong Wei Jie',1],['Aminah binti Yusoff',0],['Syafiq bin Roslan',1],['Lee Ai Ling',0],['Ganesan a/l Pillai',1],['Nor Azura binti Salleh',0],['Haziq bin Jamaluddin',1],['Ong Bee Hua',0],['Ismail bin Daud',1],['Priya a/p Selvam',0],['Khairul Anuar bin Hashim',1],['Yap Siew Fong',0],['Roslan bin Othman',1],['Farah Nadia binti Azlan',0],['Teo Kah Wai',1],['Halimah binti Saad',0],['Iskandar bin Mokhtar',1],['Saraswathy a/p Muniandy',0],['Amirul Hakim bin Rahim',1],['Noraini binti Ahmad',0],['Goh Chin Huat',1],['Rohana binti Musa',0],['Azlan bin Shukor',1],['Mei Ling a/p Joseph',0],['Faizal bin Kassim',1],['Zainab binti Hussin',0],['Kenny Lau Kok Leong',1],['Salmah binti Ali',0],['Hairul bin Nizam',1],['Anis Sofea binti Khalid',0],['Vinod a/l Ravi',1]];
+const COMPL={A:[{ms:'Demam dan batuk 3 hari',en:'Fever and cough for 3 days'},{ms:'Susulan darah tinggi',en:'High blood pressure follow-up'},{ms:'Sakit tekak',en:'Sore throat'},{ms:'Susulan kencing manis',en:'Diabetes follow-up'},{ms:'Sakit perut',en:'Stomach ache'},{ms:'Ruam kulit',en:'Skin rash'},{ms:'Sakit kepala berulang',en:'Recurring headache'},{ms:'Cirit-birit',en:'Diarrhoea'}],
+ B:[{ms:'Pemeriksaan antenatal 28 minggu',en:'Antenatal check at 28 weeks'},{ms:'Imunisasi bayi 2 bulan',en:'Baby immunisation at 2 months'},{ms:'Pemeriksaan berat bayi',en:'Baby weight check'},{ms:'Pemeriksaan pascanatal',en:'Postnatal check'}],
+ C:[{ms:'Sakit gigi geraham',en:'Molar toothache'},{ms:'Cuci gigi (skaling)',en:'Teeth cleaning (scaling)'},{ms:'Cabut gigi',en:'Tooth extraction'},{ms:'Pemeriksaan gigi anak',en:'Child dental check'}]};
+const ME='900215-14-5524';
+function mkIC(r,male,i){const p2=n=>String(n).padStart(2,'0');const yy=(40+Math.floor(r()*68))%100;const y=p2(yy),m=p2(1+Math.floor(r()*12)),d=p2(1+Math.floor(r()*28));const pl=['01','02','05','06','08','10','14'][i%7];const n=String(Math.floor(r()*1000)).padStart(3,'0');const g=male?1+2*Math.floor(r()*5):2*Math.floor(r()*5);return `${y}${m}${d}-${pl}-${n}${g}`}
+const mkPh=r=>'01'+['2','3','7','9','1','6'][Math.floor(r()*6)]+'-'+String(Math.floor(100+r()*899))+' '+String(Math.floor(1000+r()*8999));
+function sampleRec(k){const i=COMPL[k.svc].findIndex(c=>k.c&&c.en===k.c.en);const sm=i>=0?SAMPLE[k.svc][i]:null;const h=hash(k.no+'v');
+ const hi=sm&&sm[0]==='I10',fev=sm&&['J06.9','J02.9','A09'].includes(sm[0]);
+ return {bp:(hi?142+h%16:108+h%24)+'/'+(hi?90+(h>>>3)%8:68+(h>>>3)%16),pulse:String(64+(h>>>5)%26),temp:(fev?37.8+((h>>>7)%10)/10:36.4+((h>>>7)%7)/10).toFixed(1),wt:String(k.svc==='B'&&/bayi|Baby/i.test(k.c.en)?5:48+(h>>>9)%42),spo2:String(96+(h>>>11)%4),dx:sm?sm[0]:'',rx:sm?sm[1]:'',note:SNOTE[k.svc]}}
+function seed(){
+ const r=rng(20261218);
+ const P={};
+ P[ME]={n:'Siti Hajar binti Kamal',ph:'013-482 7715'};
+ const pts=NAMES.slice(1).map(([n,m],i)=>{const ic=mkIC(r,m,i);P[ic]={n,ph:mkPh(r)};return ic});
+ const S={P,T:[],A:[],M:[],calls:[],seq:{A:0,B:0,C:0},clk:9*60+22,tpl:{book:1,rem:1,tiket:1,near:1,call:1,farm:1,survey:1},hist:[],sim:0,seqA:240};
+ /* arrivals 07:50 to 09:20 */
+ const arr=[];let t=470;let pi=0;
+ while(t<S.clk-1&&pi<pts.length-10){const x=r();const svc=x<.64?'A':x<.84?'B':'C';const ic=pts[pi++];const src=r()<.35?'tj':'wi';const info=icInfo(ic);
+  const pri=info&&info.age>=60?1:(svc==='B'&&!info.male&&r()<.4)?3:r()<.05?2:0;
+  S.seq[svc]++;arr.push({no:svc+String(S.seq[svc]).padStart(3,'0'),svc,ic,src,pri,c:COMPL[svc][Math.floor(r()*COMPL[svc].length)],st:'w',reg:Math.round(t),ns:r()<.06});t+=1.2+r()*2.2}
+ S.T=arr;
+ /* simulate from 07:50 */
+ const busy={};
+ for(let m=470;m<S.clk;m++){
+  for(const s of STN){
+   const b=busy[s.id];
+   if(b&&m>=b.until){const k=b.tk;if(s.svc==='F'){k.end=m;k.st='d'}else{k.done=m;k.st=r()<.82?'f':'d';if(k.st==='d')k.end=m}busy[s.id]=null}
+   if(!busy[s.id]&&m>=OPEN){
+    let q=s.svc==='F'?S.T.filter(k=>k.st==='f'&&k.done<=m-4).sort((a,b)=>a.done-b.done):S.T.filter(k=>k.st==='w'&&k.svc===s.svc&&k.reg<=m).sort((a,b)=>(b.pri>0)-(a.pri>0)||a.reg-b.reg);
+    const k=q[0];if(!k)continue;
+    if(s.svc==='F'){k.fcall=m;k.st='fc';k.froom=s.id;busy[s.id]={tk:k,until:m+2+Math.round(r()*5)}}
+    else{k.call=m;k.room=s.id;S.calls.push({no:k.no,room:s.id,at:m});if(k.ns){k.st='x';k.end=m;continue}k.st='c';busy[s.id]={tk:k,until:m+Math.round(SVC[k.svc].avg*(.6+r()*.8))}}
+    if(s.svc==='F')S.calls.push({no:k.no,room:s.id,at:m});
+   }
+  }
+ }
+ S.T.forEach(k=>{delete k.ns;if(k.st!=='w')k.near=1});
+ /* appointments: link tj tickets */
+ let an=1;
+ const aid=()=>'TJ-'+String(18120+an++);
+ S.T.filter(k=>k.src==='tj').forEach(k=>{const slot=Math.max(480,Math.floor((k.reg+8)/20)*20);const a={id:aid(),ic:k.ic,svc:k.svc,date:TODAY,slot:hm(slot),st:'hadir',c:k.c,via:'portal'};k.tj=a.id;S.A.push(a)});
+ const later=pts.slice(pi,pi+8);
+ later.forEach((ic,i)=>{const svc='AABACBAA'[i];S.A.push({id:aid(),ic,svc,date:TODAY,slot:hm(9*60+40+i*20),st:i===5?'batal':'tempah',c:COMPL[svc][i%COMPL[svc].length],via:i%3?'portal':'kaunter'})});
+ S.A.push({id:aid(),ic:pts[pi+8],svc:'A',date:TODAY,slot:'08:40',st:'tempah',c:COMPL.A[3],via:'portal'});
+ S.A.push({id:aid(),ic:ME,svc:'A',date:TODAY,slot:'09:40',st:'tempah',c:COMPL.A[1],via:'portal'});
+ S.A.push({id:aid(),ic:ME,svc:'C',date:addD(TODAY,6),slot:'10:20',st:'tempah',c:COMPL.C[1],via:'portal'});
+ S.A.push({id:aid(),ic:pts[3],svc:'B',date:addD(TODAY,3),slot:'08:40',st:'tempah',c:COMPL.B[0],via:'portal'});
+ S.A.push({id:aid(),ic:pts[9],svc:'A',date:addD(TODAY,4),slot:'11:00',st:'tempah',c:COMPL.A[3],via:'kaunter'});
+ /* sample messages for me */
+ const myA=S.A.find(a=>a.ic===ME&&a.date===TODAY);
+ S.M.push({ph:P[ME].ph,d:addD(TODAY,-5),m:20*60+14,k:'book',x:{id:myA.id,svc:'A',date:TODAY,slot:'09:40'}});
+ S.M.push({ph:P[ME].ph,d:addD(TODAY,-1),m:9*60,k:'rem',x:{id:myA.id,svc:'A',date:TODAY,slot:'09:40'}});
+ const myB=S.A.find(a=>a.ic===ME&&a.svc==='C');
+ S.M.push({ph:P[ME].ph,d:addD(TODAY,-1),m:21*60+3,k:'book',x:{id:myB.id,svc:'C',date:myB.date,slot:myB.slot}});
+ /* consultation records + audit log for the simulated morning */
+ S.R={};S.log=[];
+ const nm=ic=>P[ic]?P[ic].n:'';const stf=id=>STN.find(s=>s.id===id).who;
+ const lg=(m,r,u,act,no,x)=>S.log.push({d:TODAY,m,r,u,act,no,x:x||{}});
+ S.T.forEach(k=>{
+  if(k.src==='tj')lg(k.reg,'pesakit',nm(k.ic),'chk',k.no,{a:k.tj});else lg(k.reg,'kaunter',STAFF.kaunter,'reg',k.no);
+  if(k.call!=null){lg(k.call,'doktor',stf(k.room),'call',k.no,{room:k.room});
+   if(k.st==='x')lg(k.end,'doktor',stf(k.room),'ns',k.no,{room:k.room});
+   else if(k.done!=null){if(hash(k.no+'n')%7){S.R[k.no]={...sampleRec(k),u:stf(k.room),at:k.done};lg(k.done,'doktor',stf(k.room),'note',k.no,{dx:S.R[k.no].dx})}lg(k.done,'doktor',stf(k.room),'fin',k.no,{room:k.room,ph:k.fcall!=null||k.st==='f'})}}
+  if(k.fcall!=null){lg(k.fcall,'farmasi',stf(k.froom),'call',k.no,{room:k.froom});if(k.st==='d'&&k.end!=null)lg(k.end,'farmasi',stf(k.froom),'fin',k.no,{room:k.froom})}
+ });
+ S.log.sort((a,b)=>a.m-b.m);
+ /* history: last 14 days */
+ for(let i=14;i>=1;i--){const d=addD(TODAY,-i);const w=dow(d);const n=w===0?0:w===6?62+Math.floor(r()*24):148+Math.floor(r()*52);S.hist.push({d,n,wait:w===0?0:16+Math.round(r()*20),ns:w===0?0:4+Math.round(r()*9)})}
+ return S;
+}
+
+/* ---------- state ---------- */
+let S,lang='ms',role='pesakit',pic=ME,pstep='home',bk={svc:'A',date:null,slot:null,c:''},stn='b1',kf='all',chatPh=null,snd=false,lastTv=null,tvFull=false,cn={},af='all',inSim=false;
+try{const raw=localStorage.getItem(KEY);if(raw){const p=JSON.parse(raw);S=p.S;lang=p.lang||lang;role=p.role||role;pic=p.pic||pic;stn=p.stn||stn}}catch(e){}
+if(!S||!S.T||!S.log)S=seed();
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({S,lang,role,pic,stn}))}catch(e){}};
+const P=ic=>S.P[ic]||{n:'—',ph:''};
+const stnOf=id=>STN.find(s=>s.id===id);
+const SL=s=>L(s);
+
+/* queue logic */
+const waitingFor=svc=>S.T.filter(k=>k.st==='w'&&k.svc===svc).sort((a,b)=>(b.pri>0)-(a.pri>0)||a.reg-b.reg);
+const pharmQ=()=>S.T.filter(k=>k.st==='f').sort((a,b)=>a.done-b.done);
+const queueOf=s=>s.svc==='F'?pharmQ():waitingFor(s.svc);
+const current=s=>S.T.find(k=>s.svc==='F'?(k.st==='fc'&&k.froom===s.id):(k.st==='c'&&k.room===s.id));
+const roomsFor=svc=>STN.filter(s=>s.svc===svc).length;
+function ahead(k){if(k.st==='w'){const q=waitingFor(k.svc);return q.indexOf(k)}if(k.st==='f'){return pharmQ().indexOf(k)}return 0}
+function est(k){const n=ahead(k);const svc=k.st==='f'?4:SVC[k.svc].avg;return Math.round((n+.5)*svc/roomsFor(k.st==='f'?'F':k.svc))}
+const waited=k=>(k.call??S.clk)-k.reg;
+
+/* audit + records */
+function logA(act,no,x,r,sid){const st=sid&&stnOf(sid);r=inSim?'sys':r||(st?(st.svc==='F'?'farmasi':'doktor'):role);
+ const u=r==='sys'?'Giliran Sihat':st?st.who:r==='pesakit'?P(pic).n:STAFF[r]||'';
+ S.log.push({d:TODAY,m:Math.floor(S.clk),r,u,act,no:no||'',x:x||{}});if(S.log.length>1500)S.log.shift()}
+function dxName(c){for(const l of Object.values(DX)){const f=l.find(d=>d[0]===c);if(f)return L(f[1])}return ''}
+function flags(r){const f=[];const [a,b]=String(r.bp||'').split('/').map(Number);if(a&&(a>=140||b>=90))f.push(W('Tekanan darah tinggi','High blood pressure'));if(+r.temp>=37.5)f.push(W('Demam','Fever'));if(+r.spo2&&+r.spo2<95)f.push(W('Oksigen rendah','Low oxygen'));if(+r.pulse&&(+r.pulse>100||+r.pulse<50))f.push(W('Nadi luar julat','Pulse out of range'));return f}
+function chain(){let h=0;return S.log.map(e=>{h=hash(h+'|'+e.m+e.r+e.u+e.act+e.no+JSON.stringify(e.x));return {e,h:h.toString(16).padStart(8,'0').slice(0,6)}})}
+function actInfo(e){const k=S.T.find(t=>t.no===e.no),a=S.A.find(t=>t.id===e.no),x=e.x||{};const ic=k?k.ic:a?a.ic:'';let d='';
+ if(e.act==='reg'||e.act==='chk')d=k?L(SVC[k.svc]):'';
+ else if(['call','recall','fin','ns'].includes(e.act)){d=x.room&&stnOf(x.room)?L(stnOf(x.room)):'';if(e.act==='fin'&&x.ph)d+=' → '+W('farmasi','pharmacy')}
+ else if(e.act==='note')d=(x.dx?x.dx+' '+dxName(x.dx):'')+(x.ed?' · '+W('dipinda','amended'):'');
+ else if(e.act==='book'||e.act==='cancel')d=a?`${fDs(a.date)} ${a.slot} · ${L(SVC[a.svc])}`:'';
+ else if(e.act==='tpl')d=(TPL[x.k]?L(TPL[x.k]):'')+': '+(x.on?W('hidup','on'):W('mati','off'));
+ return {ic,d}}
+
+/* messages */
+function msgText(m){const x=m.x||{};const sv=x.svc?L(SVC[x.svc]):'';const rm=x.room?L(stnOf(x.room)):'';
+ const C='Klinik Kesihatan Taman Contoh';
+ const map={
+  book:[`✅ *Tempahan disahkan*\n${C}\n\nNo. rujukan: *${x.id}*\nPerkhidmatan: ${sv}\nTarikh: ${x.date?fD(x.date):''}\nMasa: ${x.slot}\n\nSila tiba 15 minit awal dan bawa MyKad. Daftar masuk melalui pautan ini apabila tiba.`,`✅ *Booking confirmed*\n${C}\n\nRef no: *${x.id}*\nService: ${sv}\nDate: ${x.date?fD(x.date):''}\nTime: ${x.slot}\n\nPlease arrive 15 minutes early and bring your MyKad. Check in through this link when you arrive.`],
+  rem:[`⏰ *Peringatan temujanji*\nEsok ${x.slot}, ${sv}.\nBalas *1* untuk sahkan, *2* untuk tukar tarikh.`,`⏰ *Appointment reminder*\nTomorrow ${x.slot}, ${sv}.\nReply *1* to confirm, *2* to reschedule.`],
+  tiket:[`🎫 Nombor giliran anda: *${x.no}*\n${sv}\n${x.ah} orang di hadapan anda. Anggaran menunggu ${x.est} min.\n\nAnda boleh tunggu di luar. Kami akan mesej apabila giliran hampir.`,`🎫 Your queue number: *${x.no}*\n${sv}\n${x.ah} people ahead of you. Estimated wait ${x.est} min.\n\nYou can wait outside. We will message you when your turn is near.`],
+  near:[`🔔 Giliran *${x.no}* hampir tiba. Tinggal 3 orang lagi. Sila kembali ke ruang menunggu.`,`🔔 Your turn *${x.no}* is coming up. 3 people left. Please return to the waiting area.`],
+  call:[`📢 *${x.no}*, sila ke *${rm}* sekarang.`,`📢 *${x.no}*, please go to *${rm}* now.`],
+  farm:[`💊 Ubat anda sedia. *${x.no}*, sila ke *${rm}*.`,`💊 Your medicine is ready. *${x.no}*, please go to *${rm}*.`],
+  survey:[`🙏 Terima kasih kerana datang hari ini. Nilai pengalaman anda (1 hingga 5) dengan membalas mesej ini.`,`🙏 Thank you for visiting today. Rate your visit (1 to 5) by replying to this message.`]};
+ return map[m.k][lang==='ms'?0:1]}
+function send(ph,k,x){if(!ph||!S.tpl[k])return;S.M.push({ph,d:TODAY,m:Math.floor(S.clk),k,x})}
+function nearCheck(){for(const svc of Object.keys(SVC)){waitingFor(svc).forEach((k,i)=>{if(i<=2&&!k.near){k.near=1;send(P(k.ic).ph,'near',{no:k.no})}})}}
+
+/* ---------- actions ---------- */
+function issue(ic,svc,src,pri,c,tj){S.seq[svc]++;const k={no:svc+String(S.seq[svc]).padStart(3,'0'),svc,ic,src,pri:+pri||0,c,st:'w',reg:Math.floor(S.clk),tj};S.T.push(k);const ah=ahead(k);if(ah<=2)k.near=1;send(P(ic).ph,'tiket',{no:k.no,svc,ah,est:est(k)});return k}
+function callNext(sid){const s=stnOf(sid);if(current(s))return null;const k=queueOf(s)[0];if(!k)return null;const m=Math.floor(S.clk);
+ if(s.svc==='F'){k.st='fc';k.froom=sid;k.fcall=m;send(P(k.ic).ph,'farm',{no:k.no,room:sid})}else{k.st='c';k.room=sid;k.call=m;send(P(k.ic).ph,'call',{no:k.no,room:sid})}
+ S.calls.push({no:k.no,room:sid,at:m});logA('call',k.no,{room:sid},null,sid);nearCheck();announce(k.no,sid);return k}
+function recall(sid){const k=current(stnOf(sid));if(!k)return;logA('recall',k.no,{room:sid},null,sid);S.calls.push({no:k.no,room:sid,at:Math.floor(S.clk)});announce(k.no,sid)}
+function finish(sid,toPharm){const s=stnOf(sid);const k=current(s);if(!k)return;const m=Math.floor(S.clk);logA('fin',k.no,{room:sid,ph:s.svc!=='F'&&!!toPharm},null,sid);
+ if(s.svc==='F'){k.st='d';k.end=m;send(P(k.ic).ph,'survey',{})}else{k.done=m;if(toPharm){k.st='f'}else{k.st='d';k.end=m;send(P(k.ic).ph,'survey',{})}}}
+function noShow(sid){const k=current(stnOf(sid));if(!k)return;logA('ns',k.no,{room:sid},null,sid);k.st=k.st==='fc'?'d':'x';k.end=Math.floor(S.clk)}
+function checkIn(aid){const a=S.A.find(x=>x.id===aid);if(!a||a.st!=='tempah')return null;a.st='hadir';const info=icInfo(a.ic);const k=issue(a.ic,a.svc,'tj',info&&info.age>=60?1:0,a.c,a.id);return k}
+
+/* sound + voice */
+let ac;
+function chime(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const t=ac.currentTime;[[659,0],[523,.32],[784,.64]].forEach(([f,d])=>{const o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(0,t+d);g.gain.linearRampToValueAtTime(.22,t+d+.02);g.gain.exponentialRampToValueAtTime(.001,t+d+.9);o.connect(g).connect(ac.destination);o.start(t+d);o.stop(t+d+1)})}catch(e){}}
+function speak(no,sid){try{if(!('speechSynthesis' in window))return;const dg=lang==='ms'?['kosong','satu','dua','tiga','empat','lima','enam','tujuh','lapan','sembilan']:['zero','one','two','three','four','five','six','seven','eight','nine'];
+ const spoken=no[0]+', '+no.slice(1).split('').map(c=>dg[+c]).join(' ');const rm=L(stnOf(sid));
+ const u=new SpeechSynthesisUtterance(lang==='ms'?`Nombor ${spoken}. Sila ke ${rm}.`:`Number ${spoken}. Please go to ${rm}.`);u.lang=lang==='ms'?'ms-MY':'en-GB';u.rate=.92;
+ const v=speechSynthesis.getVoices().find(v=>v.lang.toLowerCase().startsWith(lang==='ms'?'ms':'en'));if(v)u.voice=v;speechSynthesis.cancel();setTimeout(()=>speechSynthesis.speak(u),1100)}catch(e){}}
+function announce(no,sid){if(snd){chime();speak(no,sid)}}
+
+/* ---------- rendering ---------- */
+const view=()=>{const h=location.hash.slice(1);return TABS.some(t=>t[0]===h)?h:ROLES[role].home};
+const stBadge=s=>`<span class="st ${s==='x'?'nsx':s}">${L(STL[s])}</span>`;
+const priTag=k=>k.pri?`<span class="tag pri"><i class="ph ph-star"></i> ${L(PRI[k.pri])}</span>`:'';
+const srcTag=k=>k.src==='tj'?`<span class="tag tj">${W('Temujanji','Appointment')}</span>`:`<span class="tag">Walk-in</span>`;
+
+function shell(){
+ document.documentElement.lang=lang;
+ const v=view();
+ document.body.classList.toggle('tvmode',v==='tv'&&tvFull);
+ $('#bsub').textContent=W('demo oleh AR EENERGY','demo by AR EENERGY');
+ $('#roleLbl').textContent=W('Cuba sebagai','Try as');
+ $('#role').innerHTML=Object.entries(ROLES).map(([k,r])=>`<option value="${k}"${k===role?' selected':''}>${L(r)}</option>`).join('');
+ ['ms','en'].forEach(l=>$('#lang-'+l).setAttribute('aria-pressed',l===lang));
+ const wn=S.T.filter(k=>k.st==='w').length;
+ $('#tabs').innerHTML=TABS.map(([k,ic,n])=>`<a href="#${k}"${k===v?' aria-current="page"':''}><i class="ph ${ic}"></i>${L(n)}${k==='kaunter'&&wn?` <span class="badge">${wn}</span>`:''}</a>`).join('');
+ $('#foot').textContent=W('Demo contoh oleh AR EENERGY. Klinik, nama, nombor IC dan telefon adalah rekaan. Tiada mesej sebenar dihantar.','Sample demo by AR EENERGY. The clinic, names, IC and phone numbers are made up. No real messages are sent.');
+ $('#reset span:last-child').textContent=W('Set semula data demo','Reset demo data');
+ $('#fast span:last-child').textContent=W('Cepatkan masa +15 min','Skip ahead 15 min');
+ tickClock();
+}
+function tickClock(){$('#clock .clock').textContent=W('Masa demo ','Demo time ')+hm(S.clk);$('#clock').title=W('Masa demo','Demo time')}
+function hero(v){const h=HERO[v];return `<section class="hero"><div><span class="ag"><i class="ph ph-first-aid"></i>Klinik Kesihatan Taman Contoh · ${W('Pejabat Kesihatan Daerah Contoh','Contoh District Health Office')}</span><h1>${L(h[0])}</h1><p>${L(h[1])}</p></div><div class="hero-r"><span class="pill"><i class="ph ph-calendar-blank"></i>${fD(TODAY)}</span><span class="sample"><i class="ph ph-flask"></i>${W('Data contoh','Sample data')}</span></div></section>`}
+
+let lastView=null;
+function render(){
+ shell();
+ const v=view();
+ if(v!==lastView){const m=$('#main');m.classList.remove('pg-in');void m.offsetWidth;m.classList.add('pg-in');lastView=v}
+ const body=({portal,kaunter,bilik,tv,mesej:chat,papan,audit})[v]();
+ $('#main').innerHTML=(v==='tv'&&tvFull?'':hero(v))+body;
+ save();
+}
+
+/* ---- portal ---- */
+function myTicket(){return S.T.filter(k=>k.ic===pic&&['w','c','f','fc'].includes(k.st)).pop()}
+function liveCard(){
+ const k=myTicket();if(!k)return '';
+ const called=k.st==='c'||k.st==='fc';
+ const rm=k.st==='c'?k.room:k.froom;
+ return `<div class="pcard myq${called?' called':''}" id="mylive">
+  <small>${called?W('Sila masuk sekarang','Please go in now'):k.st==='f'?W('Menunggu ubat','Waiting for medicine'):W('Nombor giliran anda','Your queue number')}</small>
+  <div class="bn">${k.no}</div>
+  ${called?`<b style="font-size:20px">${L(stnOf(rm))}</b>`:`<div>${W(`<b>${ahead(k)}</b> orang di hadapan`,`<b>${ahead(k)}</b> people ahead`)} · ${W('anggaran','about')} <b>${est(k)} min</b></div>`}
+  <small>${k.st==='f'?W('Farmasi','Pharmacy'):L(SVC[k.svc])} · ${W('daftar','registered')} ${hm(k.reg)}</small></div>`}
+function portal(){
+ const p=S.P[pic];
+ let scr='';
+ const top=(t,s)=>`<div class="ptop"><small>Klinik Kesihatan Taman Contoh</small><b style="font-size:20px">${t}</b>${s?`<small>${s}</small>`:''}</div>`;
+ if(pstep==='login'||!p&&pstep!=='new'){
+  scr=top(W('Log masuk dengan MyKad','Sign in with MyKad'))+`<div class="pbody"><form class="f" id="loginF">
+   <label>${W('No. MyKad','MyKad number')}<input id="l-ic" inputmode="numeric" autocomplete="off" placeholder="900215-14-5524" value="${esc(pic||'')}"></label>
+   <p class="hint" id="l-hint">${W('Cuba IC contoh','Try the sample IC')} <b>${ME}</b> ${W('atau masukkan IC baru untuk daftar.','or enter a new IC to register.')}</p>
+   <button class="btn pri">${W('Teruskan','Continue')} <i class="ph ph-arrow-right"></i></button></form></div>`;
+ } else if(pstep==='new'){
+  const inf=icInfo(pic);
+  scr=top(W('Daftar pesakit baru','New patient registration'),icFmt(pic))+`<div class="pbody"><form class="f" id="regF">
+   <p class="note">${inf?W(`Umur ${inf.age} · ${inf.male?'Lelaki':'Perempuan'} (dibaca daripada MyKad)`,`Age ${inf.age} · ${inf.male?'Male':'Female'} (read from MyKad)`):''}</p>
+   <label>${W('Nama penuh seperti MyKad','Full name as on MyKad')}<input id="r-n" required autocomplete="name"></label>
+   <label>${W('No. telefon (WhatsApp)','Phone number (WhatsApp)')}<input id="r-ph" required inputmode="tel" placeholder="012-345 6789"></label>
+   <button class="btn pri">${W('Daftar','Register')}</button><button type="button" class="btn line" data-p="login">${W('Kembali','Back')}</button></form></div>`;
+ } else if(pstep==='book'||pstep==='slot'||pstep==='confirm'){
+  const step=pstep==='book'?1:pstep==='slot'?2:3;
+  let b='';
+  if(step===1){b=`<b>${W('Pilih perkhidmatan','Choose a service')}</b>`+Object.entries(SVC).map(([k,s])=>`<button class="pcard" style="text-align:start;grid-template-columns:auto 1fr auto;align-items:center;${bk.svc===k?'border-color:var(--pri);box-shadow:0 0 0 2px #2c2c2e33':''}" data-bsvc="${k}"><i class="ph ${s.ic}" style="font-size:26px;color:var(--pri)"></i><span><b>${L(s)}</b><small class="sub">${W('Purata','Average')} ${s.avg} min ${W('seorang','each')}</small></span><i class="ph ${bk.svc===k?'ph-fill ph-check-circle':'ph-circle'}" style="font-size:22px;color:var(--pri)"></i></button>`).join('')+
+   `<label>${W('Sebab lawatan (pilihan)','Reason for visit (optional)')}<textarea id="b-c" rows="2">${esc(bk.c)}</textarea></label><button class="btn pri" data-p="slot">${W('Seterusnya','Next')}</button>`}
+  if(step===2){const days=[];for(let i=0;days.length<12&&i<20;i++){const d=addD(TODAY,i);if(isOpen(d))days.push(d)}if(!bk.date||!days.includes(bk.date))bk.date=days[0];
+   const sl=slotsFor(bk.date,bk.svc);
+   b=`<b>${W('Pilih tarikh','Choose a date')}</b><div class="days">${days.map(d=>{const x=pd(d);return `<button data-bdate="${d}" aria-pressed="${d===bk.date}">${DAYS[lang][x.getUTCDay()]}<b>${x.getUTCDate()}</b>${MONTHS[lang][x.getUTCMonth()]}</button>`}).join('')}</div>
+   <b>${W('Pilih masa','Choose a time')}</b>${sl.length?`<div class="slots">${sl.map(([s,ok])=>`<button data-bslot="${s}" ${ok?'':'disabled'} aria-pressed="${bk.slot===s}">${s}</button>`).join('')}</div>`:`<p class="empty">${W('Tiada slot lagi hari ini.','No slots left today.')}</p>`}
+   <p class="note">${W('Slot bergaris sudah penuh (3 pesakit setiap 20 min). Sabtu separuh hari, Ahad tutup.','Struck-out slots are full (3 patients per 20 min). Half day on Saturday, closed on Sunday.')}</p>
+   <div class="row"><button class="btn line" data-p="book">${W('Kembali','Back')}</button><button class="btn pri" data-p="confirm" ${bk.slot?'':'disabled'} style="flex:1">${W('Seterusnya','Next')}</button></div>`}
+  if(step===3){b=`<b>${W('Semak tempahan','Review booking')}</b><div class="pcard"><div class="facts" style="color:var(--ink)">${[[W('Nama','Name'),p.n],['MyKad',pic],[W('Perkhidmatan','Service'),L(SVC[bk.svc])],[W('Tarikh','Date'),fD(bk.date)],[W('Masa','Time'),bk.slot],[W('Telefon','Phone'),p.ph]].map(([a,v])=>`<div><span style="color:var(--mute)">${a}</span><b>${esc(v)}</b></div>`).join('')}</div></div>
+   <p class="note">${W('Pengesahan akan dihantar ke WhatsApp anda.','A confirmation is sent to your WhatsApp.')}</p>
+   <div class="row"><button class="btn line" data-p="slot">${W('Kembali','Back')}</button><button class="btn pri" data-book style="flex:1"><i class="ph ph-calendar-check"></i>${W('Sahkan tempahan','Confirm booking')}</button></div>`}
+  scr=top(W('Tempah temujanji','Book an appointment'),`${W('Langkah','Step')} ${step}/3`)+`<div class="pbody"><div class="steps">${[1,2,3].map(i=>`<i class="${i<=step?'on':''}"></i>`).join('')}</div>${b}</div>`;
+ } else if(pstep==='done'){
+  const a=S.A.filter(a=>a.ic===pic).at(-1);
+  scr=top(W('Tempahan berjaya','Booking confirmed'))+`<div class="pbody"><div class="pcard" style="text-align:center;justify-items:center"><i class="ph-fill ph-check-circle" style="font-size:54px;color:var(--ok)"></i><b style="font-size:22px">${a.id}</b><span>${L(SVC[a.svc])}</span><b>${fD(a.date)} · ${a.slot}</b><small class="note">${W('Pengesahan dihantar ke','Confirmation sent to')} ${esc(p.ph)}</small></div>
+   <button class="btn pri" data-p="home">${W('Ke laman utama','Go to home')}</button><a class="btn line" href="#mesej">${W('Lihat mesej','See message')}</a></div>`;
+ } else {
+  const appts=S.A.filter(a=>a.ic===pic&&a.date>=TODAY&&a.st==='tempah').sort((a,b)=>(a.date+a.slot).localeCompare(b.date+b.slot));
+  const past=S.A.filter(a=>a.ic===pic&&(a.st!=='tempah'||a.date<TODAY));
+  scr=top(`${W('Hai','Hi')}, ${esc(p.n.split(' ')[0])}`,`${icMask(pic)} · <button data-p="login" style="background:none;border:0;color:#fff;text-decoration:underline;padding:0;font-size:12px">${W('tukar pengguna','switch user')}</button>`)+`<div class="pbody">
+   ${liveCard()}
+   <button class="btn pri" data-p="book"><i class="ph ph-calendar-plus"></i>${W('Tempah temujanji baru','Book a new appointment')}</button>
+   <b>${W('Temujanji akan datang','Upcoming appointments')}</b>
+   ${appts.length?appts.map(a=>`<div class="pcard"><div class="row" style="justify-content:space-between"><b>${L(SVC[a.svc])}</b><span class="tag">${a.id}</span></div><span>${fD(a.date)} · <b>${a.slot}</b></span>
+     <div class="row">${a.date===TODAY?`<button class="btn pri sm" data-pcheck="${a.id}" style="flex:1"><i class="ph ph-map-pin"></i>${W('Saya sudah tiba, daftar masuk','I have arrived, check in')}</button>`:''}<button class="btn no sm" data-pcancel="${a.id}">${W('Batal','Cancel')}</button></div></div>`).join(''):`<p class="note">${W('Tiada temujanji.','No appointments.')}</p>`}
+   ${past.length?`<b>${W('Sejarah','History')}</b>`+past.slice(-3).reverse().map(a=>`<div class="row" style="justify-content:space-between;font-size:14px"><span>${fDs(a.date)} · ${L(SVC[a.svc])}</span>${stBadge(a.st)}</div>`).join(''):''}
+  </div>`;
+ }
+ const side=`<div class="grid" style="align-content:start">
+  <div class="card"><h2>${W('Cara demo ini berfungsi','How this demo works')}</h2><ol class="note" style="padding-inline-start:18px;display:grid;gap:6px;margin:10px 0 0">
+   <li>${W(`Log masuk dengan IC contoh <b>${ME}</b>. Siti ada temujanji hari ini jam 09:40.`,`Sign in with the sample IC <b>${ME}</b>. Siti has an appointment today at 09:40.`)}</li>
+   <li>${W('Tekan "Saya sudah tiba" untuk dapat nombor giliran terus di telefon.','Press "I have arrived" to get a queue number right on the phone.')}</li>
+   <li>${W('Tukar ke <b>Doktor</b> dan panggil nombor seterusnya. Kad giliran di sini bertukar merah apabila dipanggil.','Switch to <b>Doctor</b> and call the next number. The queue card here turns red when called.')}</li>
+   <li>${W('Buka <b>Notifikasi</b> untuk lihat mesej yang Siti terima.','Open <b>Notifications</b> to see the messages Siti gets.')}</li></ol></div>
+  <div class="card"><h3 style="margin-bottom:8px">${W('Ciri dalam produk sebenar','In the real product')}</h3><ul class="note" style="padding-inline-start:18px;margin:0;display:grid;gap:4px">
+   <li>${W('Log masuk MyDigital ID atau OTP ke telefon','Sign in with MyDigital ID or a phone OTP')}</li><li>${W('Daftar masuk automatik dengan QR di pintu klinik','Automatic check-in with a QR code at the clinic door')}</li><li>${W('Mesej WhatsApp sebenar melalui WhatsApp Business API','Real WhatsApp messages through the WhatsApp Business API')}</li><li>${W('Sambungan ke sistem rekod pesakit klinik','Link to the clinic\'s patient record system')}</li></ul></div></div>`;
+ return `<section class="portal-wrap"><div class="phone"><div class="screen"><div class="sbar"><span>${hm(S.clk)}</span><span><i class="ph-fill ph-cell-signal-full"></i> <i class="ph-fill ph-battery-high"></i></span></div>${scr}</div></div>${side}</section>`;
+}
+function slotsFor(d,svc){const out=[];const close=closeOf(d);for(let m=OPEN;m<close-20;m+=20){if(d===TODAY&&m<=S.clk+10)continue;const s=hm(m);const taken=(hash(d+s+svc)%5===0?3:hash(d+s+svc)%3)+S.A.filter(a=>a.date===d&&a.slot===s&&a.svc===svc&&a.st!=='batal').length;out.push([s,taken<3])}return out}
+
+/* ---- counter ---- */
+function kaunter(){
+ const appts=S.A.filter(a=>a.date===TODAY).sort((a,b)=>a.slot.localeCompare(b.slot));
+ const pend=appts.filter(a=>a.st==='tempah');
+ return `<section class="grid g4">${kpis()}</section>
+ <section class="grid side">
+  <div class="card"><div class="head"><h2>${W('Daftar walk-in','Register a walk-in')}</h2></div>
+   <form class="f" id="wiF">
+    <label>${W('No. MyKad','MyKad number')}<input id="w-ic" inputmode="numeric" autocomplete="off" placeholder="${W('12 digit','12 digits')}"></label>
+    <p class="hint" id="w-hint">${W('Masukkan IC. Pesakit berdaftar diisi automatik. Cuba','Enter an IC. Registered patients fill in automatically. Try')} <b>${Object.keys(S.P)[4]}</b>.</p>
+    <div class="r2"><label>${W('Nama','Name')}<input id="w-n"></label><label>${W('Telefon','Phone')}<input id="w-ph" inputmode="tel"></label></div>
+    <div class="r2"><label>${W('Perkhidmatan','Service')}<select id="w-svc">${Object.entries(SVC).map(([k,s])=>`<option value="${k}">${L(s)}</option>`).join('')}</select></label>
+     <label>${W('Keutamaan','Priority')}<select id="w-pri">${Object.entries(PRI).map(([k,p])=>`<option value="${k}">${L(p)}</option>`).join('')}</select></label></div>
+    <label>${W('Aduan ringkas','Main complaint')}<input id="w-c" placeholder="${W('cth. demam 2 hari','e.g. fever for 2 days')}"></label>
+    <button class="btn pri"><i class="ph ph-ticket"></i>${W('Keluarkan nombor giliran','Issue queue number')}</button>
+   </form></div>
+  <div class="card"><div class="head"><div><h2>${W('Temujanji hari ini','Today\'s appointments')}</h2><p>${pend.length} ${W('belum daftar masuk','not checked in yet')} · ${appts.length} ${W('jumlah','total')}</p></div></div>
+   <div class="scroll" style="max-height:470px;overflow-y:auto">${appts.map(a=>`<div class="li"><span class="tno">${a.slot}</span><span class="who"><b>${esc(P(a.ic).n)}</b><span class="sub">${L(SVC[a.svc])} · ${a.id}</span></span>${a.st==='tempah'?`<button class="btn pri sm" data-kcheck="${a.id}">${W('Daftar masuk','Check in')}</button>`:stBadge(a.st)}</div>`).join('')}</div></div>
+ </section>
+ <section class="card"><div class="head"><div><h2>${W('Giliran hari ini','Today\'s queue')}</h2><p>${W('Susunan: keutamaan dahulu, kemudian ikut masa daftar.','Order: priority first, then by registration time.')}</p></div>
+  <div class="chips">${[['all',W('Semua','All')],['w',L(STL.w)],['c',L(STL.c)],['f',L(STL.f)],['d',L(STL.d)],['x',L(STL.x)]].map(([k,n])=>`<button class="chip" data-kf="${k}" aria-pressed="${kf===k}">${n} <b>${k==='all'?S.T.length:S.T.filter(t=>t.st===k||(k==='c'&&t.st==='fc')).length}</b></button>`).join('')}</div></div>
+  <div class="scroll" id="qtable" style="max-height:620px;overflow-y:auto">${qtable()}</div></section>`;
+}
+function qtable(){
+ const rows=S.T.filter(k=>kf==='all'||k.st===kf||(kf==='c'&&k.st==='fc')).slice().reverse();
+ if(!rows.length)return `<p class="empty">${W('Tiada pesakit.','No patients.')}</p>`;
+ return `<table class="stack"><thead><tr><th>${W('No.','No.')}</th><th>${W('Pesakit','Patient')}</th><th>${W('Perkhidmatan','Service')}</th><th>${W('Daftar','Registered')}</th><th class="num">${W('Tunggu','Wait')}</th><th>${W('Status','Status')}</th><th></th></tr></thead><tbody>${rows.map(k=>`<tr><td class="c1"><span class="tno" style="font-size:17px">${k.no}</span></td><td><b style="font-weight:600">${esc(P(k.ic).n)}</b><span class="sub">${icMask(k.ic)} ${srcTag(k)} ${priTag(k)}</span></td><td class="hide">${L(SVC[k.svc])}</td><td class="hide">${hm(k.reg)}</td><td class="num">${mins(waited(k))}</td><td>${stBadge(k.st)}${(k.st==='c'||k.st==='fc')?`<span class="sub">${L(stnOf(k.st==='c'?k.room:k.froom))}</span>`:''}</td><td class="num"><button class="btn sm line" data-slip="${k.no}" aria-label="${W('Tiket','Ticket')} ${k.no}"><i class="ph ph-printer"></i></button></td></tr>`).join('')}</tbody></table>`}
+function kpis(){
+ const w=S.T.filter(k=>k.st==='w').length;
+ const called=S.T.filter(k=>k.call!=null&&k.st!=='x');
+ const aw=called.length?called.reduce((a,k)=>a+(k.call-k.reg),0)/called.length:0;
+ const cw=S.T.filter(k=>k.st==='w');const longest=cw.length?Math.max(...cw.map(waited)):0;
+ return [[W('Pesakit hari ini','Patients today'),S.T.length,W(`${S.T.filter(k=>k.src==='tj').length} temujanji · ${S.T.filter(k=>k.src==='wi').length} walk-in`,`${S.T.filter(k=>k.src==='tj').length} appointments · ${S.T.filter(k=>k.src==='wi').length} walk-in`),'ph-users',1],
+  [W('Sedang menunggu','Waiting now'),w,W(`terlama ${mins(longest)}`,`longest ${mins(longest)}`),'ph-hourglass-medium'],
+  [W('Purata masa menunggu','Average wait'),mins(aw),W('daftar hingga dipanggil','registration to call'),'ph-timer'],
+  [W('Selesai','Done'),S.T.filter(k=>k.st==='d').length,W(`${pharmQ().length} menunggu farmasi`,`${pharmQ().length} waiting for pharmacy`),'ph-check-circle']]
+  .map(([a,b,c,ic,hi])=>`<div class="card kpi${hi?' hi':''}"><span><i class="ph ${ic}"></i>${a}</span><b>${b}</b><small>${c}</small></div>`).join('')}
+
+/* ---- room ---- */
+function bilik(){
+ const s=stnOf(stn);const k=current(s);const q=queueOf(s);const done=S.T.filter(t=>s.svc==='F'?t.froom===s.id&&t.st==='d':t.room===s.id&&t.done!=null).length;
+ const inf=k&&icInfo(k.ic);
+ const now=k?`<div class="now"><div class="row" style="justify-content:space-between"><span class="meta">${k.st==='fc'?W('Di kaunter','At the counter'):W('Pesakit semasa','Current patient')}</span><span class="meta">${W('Dipanggil','Called')} ${hm(s.svc==='F'?k.fcall:k.call)}</span></div>
+   <div class="bn">${k.no}</div>
+   <div><b style="font-size:20px">${esc(P(k.ic).n)}</b><div class="meta">${icMask(k.ic)}${inf?` · ${inf.age} ${W('tahun','yrs')} · ${inf.male?W('Lelaki','Male'):W('Perempuan','Female')}`:''}</div></div>
+   <div class="facts"><div><span>${W('Aduan','Complaint')}</span>${esc(L(k.c)||'—')}</div><div><span>${W('Menunggu','Waited')}</span>${mins((s.svc==='F'?k.fcall-k.done:k.call-k.reg))}</div><div><span>${W('Jenis','Type')}</span>${k.src==='tj'?W('Temujanji','Appointment'):'Walk-in'}${k.pri?' · '+L(PRI[k.pri]):''}</div></div>
+   <div class="row">${s.svc==='F'?`<button class="btn ok" data-fin="d" style="flex:1"><i class="ph ph-pill"></i>${W('Ubat diserahkan','Medicine handed over')}</button>`:`<button class="btn ok" data-fin="f" style="flex:1"><i class="ph ph-pill"></i>${W('Selesai, ke farmasi','Done, to pharmacy')}</button><button class="btn" data-fin="d"><i class="ph ph-check"></i>${W('Selesai, tiada ubat','Done, no medicine')}</button>`}
+    <button class="btn" data-recall><i class="ph ph-speaker-high"></i>${W('Panggil semula','Call again')}</button><button class="btn" data-ns><i class="ph ph-user-minus"></i>${W('Tidak hadir','No-show')}</button></div></div>`
+  :`<div class="now idle"><span class="meta">${W('Bilik kosong','Room is free')}</span><div class="bn" style="color:#BDBDC2">---</div>
+   <button class="btn call big" data-next ${q.length?'':'disabled'}><i class="ph ph-megaphone"></i>${W('Panggil seterusnya','Call next')}${q[0]?` · ${q[0].no}`:''}</button>
+   <p class="meta">${q.length?W(`${q.length} pesakit menunggu.`,`${q.length} patients waiting.`):W('Tiada pesakit menunggu.','No patients waiting.')}</p></div>`;
+ return `<section class="card"><div class="head"><h2>${W('Pilih bilik atau kaunter','Pick a room or counter')}</h2><span class="row note"><label class="row" style="display:flex;gap:8px;color:var(--ink)"><input type="checkbox" class="sw" id="sndB" ${snd?'checked':''}>${W('Bunyi panggilan','Call sound')}</label></span></div>
+  <div class="stn">${STN.filter(x=>role!=='farmasi'||x.svc==='F').filter(x=>role!=='doktor'||x.svc!=='F').map(x=>{const c=current(x);return `<button data-stn="${x.id}" aria-pressed="${x.id===stn}">${L(x)}<small>${x.svc==='F'?W('Farmasi','Pharmacy'):L(SVC[x.svc])} · ${c?c.no:W('kosong','free')} · ${queueOf(x).length} ${W('menunggu','waiting')}</small></button>`}).join('')}</div></section>
+ <section class="grid side">
+  <div class="grid" style="align-content:start">${now}${k&&s.svc!=='F'?consCard(k):''}${k&&s.svc==='F'?rxCard(k):''}<div class="card"><div class="facts" style="font-size:15px"><div><span style="color:var(--mute)">${W('Petugas','Staff')}</span><b style="font-weight:600">${esc(s.who)}</b></div><div><span style="color:var(--mute)">${W('Dirawat hari ini','Seen today')}</span><b style="font-weight:600">${done}</b></div></div></div></div>
+  <div class="card"><div class="head"><div><h2>${W('Barisan seterusnya','Up next')}</h2><p>${s.svc==='F'?W('Ikut masa selesai rawatan.','By time treatment ended.'):W('Keutamaan dahulu, kemudian ikut masa daftar.','Priority first, then by registration time.')}</p></div></div>
+   ${q.length?q.slice(0,10).map((t,i)=>`<div class="li"><span class="tno">${t.no}</span><span class="who"><b>${esc(P(t.ic).n)}</b><span class="sub">${W('Daftar','Registered')} ${hm(t.reg)} · ${W('menunggu','waiting')} ${mins(S.clk-(s.svc==='F'?t.done:t.reg))} ${srcTag(t)} ${priTag(t)}</span></span><span class="note">#${i+1}</span></div>`).join(''):`<p class="empty">${W('Barisan kosong.','Queue is empty.')}</p>`}
+  </div></section>`;
+}
+
+function consCard(k){
+ const rec=cn[k.no]||S.R[k.no]||{};const saved=S.R[k.no];const v=n=>esc(L(rec[n]??''));
+ const vit=[['bp',W('Tekanan darah','Blood pressure'),'120/80','text'],['pulse',W('Nadi /min','Pulse /min'),'72','numeric'],['temp',W('Suhu °C','Temp °C'),'36.8','decimal'],['wt',W('Berat kg','Weight kg'),'65','decimal'],['spo2','SpO₂ %','98','numeric']];
+ return `<div class="card"><div class="head"><div><h2>${W('Nota konsultasi','Consultation note')}</h2><p>${W('Tanda vital, diagnosis ICD-10 dan ubat. Farmasi nampak preskripsi ini.','Vital signs, ICD-10 diagnosis and medicine. The pharmacy sees this prescription.')}</p></div><button type="button" class="btn sm line" data-cnfill><i class="ph ph-sparkle"></i>${W('Isi contoh','Fill sample')}</button></div>
+  <form class="f" id="consF">
+   <div class="vit">${vit.map(([n,lb,ph,im])=>`<label>${lb}<input data-cn="${n}" inputmode="${im}" autocomplete="off" placeholder="${ph}" value="${v(n)}"></label>`).join('')}</div>
+   <label>${W('Diagnosis (ICD-10)','Diagnosis (ICD-10)')}<select data-cn="dx"><option value="">${W('Pilih diagnosis','Choose a diagnosis')}</option>${DX[k.svc].map(([c,n])=>`<option value="${c}"${rec.dx===c?' selected':''}>${c} · ${L(n)}</option>`).join('')}</select></label>
+   <label>${W('Nota','Notes')}<textarea data-cn="note" rows="3">${v('note')}</textarea></label>
+   <label>${W('Ubat (pilihan)','Medicine (optional)')}<input data-cn="rx" autocomplete="off" placeholder="${W('cth. Paracetamol 500 mg','e.g. Paracetamol 500 mg')}" value="${v('rx')}"></label>
+   ${saved?`<p class="hint">${W('Disimpan','Saved')} ${hm(saved.at)} · ${esc(saved.u)}${flags(saved).map(f=>` <span class="tag pri">${f}</span>`).join('')}</p>`:''}
+   <button class="btn pri"><i class="ph ph-floppy-disk"></i>${saved?W('Kemas kini nota','Update note'):W('Simpan nota','Save note')}</button>
+  </form></div>`}
+function rxCard(k){const r=S.R[k.no];const f=(a,b)=>`<div><span>${a}</span><b>${b}</b></div>`;
+ return `<div class="card"><div class="head"><div><h2>${W('Preskripsi doktor','Doctor\'s prescription')}</h2><p>${W('Dari nota konsultasi.','From the consultation note.')}</p></div></div>
+  ${r?`<div class="facts lite">${f(W('Ubat','Medicine'),esc(r.rx||W('Tiada','None')))}${f('Diagnosis',r.dx?esc(r.dx+' · '+dxName(r.dx)):'—')}${f(W('Doktor','Doctor'),esc(r.u))}</div>`:`<p class="hint bad">${W('Doktor belum simpan nota untuk pesakit ini. Semak dengan bilik rawatan.','The doctor has not saved a note for this patient. Check with the treatment room.')}</p>`}</div>`}
+
+/* ---- audit ---- */
+function audit(){
+ const all=chain();const rows=all.filter(x=>af==='all'||x.e.r===af).reverse();
+ const kp=[[W('Entri log hari ini','Log entries today'),all.length,W('semua peranan','all roles'),'ph-list-checks',1],[W('Pengguna aktif','Active users'),new Set(all.map(x=>x.e.u).filter(Boolean)).size,W('nama berbeza dalam log','distinct names in the log'),'ph-users'],[W('Nota konsultasi','Consultation notes'),all.filter(x=>x.e.act==='note').length,W('disimpan oleh doktor','saved by doctors'),'ph-notepad'],[W('Tidak hadir','No-shows'),all.filter(x=>x.e.act==='ns').length,W('ditanda oleh bilik','marked by rooms'),'ph-user-minus']];
+ return `<section class="grid g4">${kp.map(([a,b,c,ic,hi])=>`<div class="card kpi${hi?' hi':''}"><span><i class="ph ${ic}"></i>${a}</span><b>${b}</b><small>${c}</small></div>`).join('')}</section>
+ <section class="card"><div class="head"><div><h2>${W('Aktiviti terkini','Latest activity')}</h2><p>${W(`Menunjukkan ${Math.min(40,rows.length)} terkini daripada ${rows.length}.`,`Showing the latest ${Math.min(40,rows.length)} of ${rows.length}.`)}</p></div>
+  <div class="row"><div class="chips">${['all','pesakit','kaunter','doktor','farmasi','admin','sys'].map(r=>`<button class="chip" data-af="${r}" aria-pressed="${af===r}">${r==='all'?W('Semua','All'):L(RS[r])} <b>${r==='all'?all.length:all.filter(x=>x.e.r===r).length}</b></button>`).join('')}</div>
+  <button class="btn sm line" data-acsv><i class="ph ph-download-simple"></i>CSV</button></div></div>
+  <div class="scroll">${rows.length?`<table class="stack"><thead><tr><th>${W('Masa','Time')}</th><th>${W('Pengguna','User')}</th><th>${W('Tindakan','Action')}</th><th>${W('Rujukan','Reference')}</th><th>${W('Cincang','Hash')}</th></tr></thead><tbody>${rows.slice(0,40).map(({e,h})=>{const i=actInfo(e);const a=ACT[e.act];return `<tr><td class="c1"><span class="tno">${hm(e.m)}</span></td><td><b style="font-weight:600">${esc(e.u)}</b><span class="sub">${L(RS[e.r])}</span></td><td><span class="act"><i class="ph ${a.ic}"></i>${L(a)}</span><span class="sub">${esc(i.d)}</span></td><td>${e.no?`<span class="tno">${esc(e.no)}</span>`:''}${i.ic?`<span class="sub">${icMask(i.ic)}</span>`:''}</td><td class="hide"><code class="mono">${h}</code></td></tr>`}).join('')}</tbody></table>`:`<p class="empty">${W('Tiada entri.','No entries.')}</p>`}</div>
+  <p class="note" style="margin-top:12px">${W('Dalam produk sebenar log disimpan dalam pangkalan data yang hanya boleh ditambah, termasuk alamat IP dan peranti, dan disimpan mengikut tempoh yang ditetapkan.','In the real product the log lives in an append-only database, with IP address and device, and is kept for a set retention period.')}</p></section>`;
+}
+function auditCsv(){const q=v=>{v=String(v??'');if(/^[=+\-@\t\r]/.test(v))v="'"+v;return '"'+v.replace(/"/g,'""')+'"'};
+ const lines=[['Date','Time','Role','User','Action','Reference','Patient IC','Detail','Hash'].map(q).join(',')];
+ chain().forEach(({e,h})=>{const i=actInfo(e);lines.push([e.d,hm(e.m),L(RS[e.r]),e.u,L(ACT[e.act]),e.no,i.ic?icMask(i.ic):'',i.d,h].map(q).join(','))});
+ const b=new Blob(['﻿'+lines.join('\r\n')],{type:'text/csv;charset=utf-8'});const u=URL.createObjectURL(b);const a=document.createElement('a');a.href=u;a.download='giliran-sihat-log-audit.csv';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),1500)}
+
+/* ---- TV ---- */
+function tv(){
+ const last=S.calls.at(-1);
+ const recent=S.calls.slice(-6,-1).reverse();
+ return `<section class="tv${tvFull?' full':''}" id="tvbox">
+  <div class="tvh"><span class="mark"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6z" fill="#fff"/></svg></span><div><b style="font-size:20px">Klinik Kesihatan Taman Contoh</b><div style="color:#B9B9BE;font-size:14px">${W('Sila tunggu nombor anda dipanggil','Please wait for your number to be called')}</div></div>
+   <div class="clk">${hm(S.clk)}<small>${fD(TODAY)}</small></div></div>
+  <div class="tvb">
+   <div class="big${last&&last!==lastTv?' flash':''}" id="bigcall"><span class="lb">${W('Sedang dipanggil','Now calling')}</span><span class="bn">${last?last.no:'---'}</span><span class="rm"><i class="ph-fill ph-arrow-fat-right"></i>${last?L(stnOf(last.room)):''}</span></div>
+   <div class="tvs">${STN.map(s=>{const c=current(s);return `<div class="r${last&&c&&last.no===c.no?' hot':''}"><span>${L(s)}<small>${s.svc==='F'?W('Farmasi','Pharmacy'):L(SVC[s.svc])}</small></span><b>${c?c.no:'—'}</b></div>`}).join('')}
+    <div style="color:#B9B9BE;font-size:13px;margin-top:4px">${W('Panggilan terdahulu','Earlier calls')}: ${recent.map(c=>`<b style="color:#fff">${c.no}</b> ${L(stnOf(c.room))}`).join(' · ')||'—'}</div></div>
+  </div>
+  <div>
+   <div class="nextq" style="padding:0 24px 16px">${Object.entries(SVC).map(([k,s])=>`<div>${W('Seterusnya','Next')} · ${L(s)}<b>${waitingFor(k).slice(0,3).map(t=>t.no).join('  ')||'—'}</b></div>`).join('')}<div>${W('Seterusnya','Next')} · ${W('Farmasi','Pharmacy')}<b>${pharmQ().slice(0,3).map(t=>t.no).join('  ')||'—'}</b></div></div>
+   <div class="tick"><span>${TIPS[lang].map(t=>'✚ '+t).join('       ')}</span></div>
+   <div class="tvctl" style="padding:14px 24px">
+    <button class="btn" data-tvfull aria-pressed="${tvFull}"><i class="ph ${tvFull?'ph-corners-in':'ph-corners-out'}"></i>${tvFull?W('Keluar skrin penuh','Exit full screen'):W('Skrin penuh','Full screen')}</button>
+    <button class="btn" data-snd aria-pressed="${snd}"><i class="ph ${snd?'ph-speaker-high':'ph-speaker-slash'}"></i>${W('Bunyi','Sound')}</button>
+    <button class="btn" data-sim aria-pressed="${!!S.sim}"><i class="ph ${S.sim?'ph-pause':'ph-play'}"></i>${W('Mod simulasi','Simulation mode')}</button>
+   </div></div></section>`;
+}
+
+/* ---- chat ---- */
+function chat(){
+ const phones=[...new Set(S.M.map(m=>m.ph))];
+ if(!chatPh||!phones.includes(chatPh))chatPh=phones.includes(P(pic).ph)?P(pic).ph:phones[0];
+ const nameOf=ph=>{const e=Object.values(S.P).find(p=>p.ph===ph);return e?e.n:ph};
+ const ms=S.M.filter(m=>m.ph===chatPh);
+ let lastD='';
+ const bubbles=ms.map(m=>{let h='';if(m.d!==lastD){lastD=m.d;h+=`<span class="dayl">${m.d===TODAY?W('Hari ini','Today'):fD(m.d)}</span>`}return h+`<div class="bub">${esc(msgText(m)).replace(/\*([^*\n]+)\*/g,'<b>$1</b>')}<small>${hm(m.m)}</small></div>`}).join('');
+ return `<section class="grid side">
+  <div class="phone" style="width:100%;max-width:400px"><div class="screen" style="min-height:600px">
+   <div class="chead"><span class="av"><i class="ph-fill ph-first-aid" style="color:var(--pri);font-size:20px"></i></span><div><b>Klinik Kesihatan Taman Contoh</b><small>${W('Akaun perniagaan disahkan (mockup)','Verified business account (mockup)')}</small></div></div>
+   <div class="chat" id="chatbox">${bubbles||`<span class="dayl">${W('Tiada mesej','No messages')}</span>`}</div>
+   <div style="padding:8px 12px;background:#F0F0F0;font-size:13px;color:#667">${W('Kepada','To')}: ${esc(nameOf(chatPh))} · ${esc(chatPh)}</div></div></div>
+  <div class="grid" style="align-content:start">
+   <div class="card"><div class="head"><div><h2>${W('Pilih pesakit','Pick a patient')}</h2><p>${W('Pesakit yang telah menerima mesej.','Patients who have received messages.')}</p></div></div>
+    <label>${W('Telefon pesakit','Patient phone')}<select id="chatSel">${phones.map(ph=>`<option value="${esc(ph)}"${ph===chatPh?' selected':''}>${esc(nameOf(ph))} · ${esc(ph)} (${S.M.filter(m=>m.ph===ph).length})</option>`).join('')}</select></label></div>
+   <div class="card"><div class="head"><div><h2>${W('Mesej automatik','Automatic messages')}</h2><p>${W('Pentadbir boleh hidup atau matikan setiap jenis mesej.','The admin can turn each message type on or off.')}</p></div></div>
+    ${Object.entries(TPL).map(([k,n])=>`<label class="tpl"><span style="color:var(--ink)"><b style="font-weight:600">${L(n)}</b><span class="sub">${S.M.filter(m=>m.k===k).length} ${W('dihantar','sent')}</span></span><input type="checkbox" class="sw" data-tpl="${k}" ${S.tpl[k]?'checked':''}></label>`).join('')}</div>
+  </div></section>`;
+}
+
+/* ---- dashboard ---- */
+function papan(){
+ const hist=[...S.hist,{d:TODAY,n:S.T.length,today:1}];
+ const mx=Math.max(...hist.map(h=>h.n),1);
+ const hrs=[];for(let h=7;h<17;h++)hrs.push([h,S.T.filter(k=>Math.floor(k.reg/60)===h).length]);
+ const hmx=Math.max(...hrs.map(h=>h[1]),1);
+ const bySvc=Object.entries(SVC).map(([k,s])=>{const c=S.T.filter(t=>t.svc===k&&t.call!=null&&t.st!=='x');return [L(s),c.length?c.reduce((a,t)=>a+t.call-t.reg,0)/c.length:0,c.length]});
+ const pw=S.T.filter(t=>t.fcall!=null);bySvc.push([W('Farmasi','Pharmacy'),pw.length?pw.reduce((a,t)=>a+t.fcall-t.done,0)/pw.length:0,pw.length]);
+ const wmx=Math.max(30,...bySvc.map(b=>b[1]));
+ const tA=S.A.filter(a=>a.date===TODAY&&a.st!=='batal');const tjPast=tA.filter(a=>a.slot<=hm(S.clk-30));const nsr=tjPast.length?Math.round(tjPast.filter(a=>a.st==='tempah').length/tjPast.length*100):0;
+ const cons=S.T.filter(t=>t.done!=null&&t.call!=null);const ac=cons.length?cons.reduce((a,t)=>a+t.done-t.call,0)/cons.length:0;
+ const hAvg=Math.round(S.hist.filter(h=>h.n).reduce((a,h)=>a+h.wait,0)/S.hist.filter(h=>h.n).length);
+ return `<section class="grid g4">${kpis()}</section>
+ <section class="grid g4">
+  <div class="card kpi"><span><i class="ph ph-stethoscope"></i>${W('Purata masa rawatan','Average consultation')}</span><b>${mins(ac)}</b><small>${cons.length} ${W('pesakit selesai rawatan','patients seen')}</small></div>
+  <div class="card kpi"><span><i class="ph ph-calendar-x"></i>${W('Temujanji tidak hadir','Appointment no-shows')}</span><b>${nsr}%</b><small>${W('slot lebih 30 min lalu','slots over 30 min ago')}</small></div>
+  <div class="card kpi"><span><i class="ph ph-chart-line"></i>${W('Purata tunggu 14 hari','14-day average wait')}</span><b>${hAvg} min</b><small>${W('sasaran contoh: bawah 30 min','sample target: under 30 min')}</small></div>
+  <div class="card kpi"><span><i class="ph ph-chat-circle-dots"></i>${W('Mesej dihantar hari ini','Messages sent today')}</span><b>${S.M.filter(m=>m.d===TODAY).length}</b><small>${W('notifikasi automatik','automatic notifications')}</small></div>
+ </section>
+ <section class="grid g2">
+  <div class="card"><div class="head"><div><h2>${W('Pesakit sehari','Patients per day')}</h2><p>${W('14 hari lepas dan hari ini. Ahad tutup.','Last 14 days and today. Closed on Sunday.')}</p></div></div>
+   <div class="bars" role="img" aria-label="${W('Carta pesakit sehari','Patients per day chart')}">${hist.map(h=>`<div class="${h.today?'today':''}${h.n?'':' off'}" title="${fD(h.d)}: ${h.n}"><em>${h.n||''}</em><i style="height:${h.n/mx*130}px"></i>${DAYS[lang][dow(h.d)].slice(0,2)}<br>${pd(h.d).getUTCDate()}</div>`).join('')}</div>
+   <p class="note" style="margin-top:8px">${W('Hari ini dikira secara langsung (bar gelap). Hari lain data contoh.','Today is counted live (dark bar). Other days are sample data.')}</p></div>
+  <div class="card"><div class="head"><div><h2>${W('Purata masa menunggu ikut perkhidmatan','Average wait by service')}</h2><p>${W('Hari ini. Merah jika lebih 30 min.','Today. Red if over 30 min.')}</p></div></div>
+   ${bySvc.map(([n,v,c])=>`<div class="hb"><span>${n}<span class="sub">${c} ${W('dipanggil','called')}</span></span><span class="t"><i class="${v>30?'warn':''}" style="width:${v/wmx*100}%"></i></span><b class="num">${mins(v)}</b></div>`).join('')}
+   <h3 style="margin:16px 0 4px">${W('Ketibaan ikut jam hari ini','Arrivals by hour today')}</h3>
+   <div class="bars" style="height:130px">${hrs.map(([h,n])=>`<div class="${n?'':'off'}"><em>${n||''}</em><i style="height:${n/hmx*80}px"></i>${h}:00</div>`).join('')}</div></div>
+ </section>
+ <section class="grid g2">${dxCard()}</section>
+ <section class="card"><div class="head"><h2>${W('Status bilik','Room status')}</h2><button class="btn sm line" data-sim aria-pressed="${!!S.sim}"><i class="ph ${S.sim?'ph-pause':'ph-play'}"></i>${S.sim?W('Henti simulasi','Stop simulation'):W('Mula simulasi','Start simulation')}</button></div>
+  <div class="scroll"><table class="stack"><thead><tr><th>${W('Bilik','Room')}</th><th>${W('Petugas','Staff')}</th><th>${W('Semasa','Current')}</th><th class="num">${W('Menunggu','Waiting')}</th><th class="num">${W('Selesai hari ini','Done today')}</th></tr></thead><tbody>
+  ${STN.map(s=>{const c=current(s);const d=S.T.filter(t=>s.svc==='F'?t.froom===s.id&&t.st==='d':t.room===s.id&&t.done!=null).length;return `<tr><td class="c1"><b style="font-weight:600">${L(s)}</b></td><td>${esc(s.who)}<span class="sub">${s.svc==='F'?W('Farmasi','Pharmacy'):L(SVC[s.svc])}</span></td><td>${c?`<span class="tno">${c.no}</span>`:`<span class="note">${W('kosong','free')}</span>`}</td><td class="num">${queueOf(s).length}</td><td class="num">${d}</td></tr>`}).join('')}</tbody></table></div></section>`;
+}
+
+function dxCard(){const c={};Object.values(S.R).forEach(r=>{if(r.dx)c[r.dx]=(c[r.dx]||0)+1});const l=Object.entries(c).sort((a,b)=>b[1]-a[1]).slice(0,6);const mx=Math.max(1,...l.map(x=>x[1]));
+ const seen=S.T.filter(t=>t.done!=null&&t.call!=null);const wn=seen.filter(t=>S.R[t.no]).length;const pc=seen.length?Math.round(wn/seen.length*100):0;
+ const fl=Object.values(S.R).filter(r=>flags(r).length).length;
+ return `<div class="card"><div class="head"><div><h2>${W('Diagnosis paling kerap','Most common diagnoses')}</h2><p>${W('Hari ini, dari nota konsultasi (ICD-10).','Today, from consultation notes (ICD-10).')}</p></div></div>
+  ${l.length?l.map(([d,n])=>`<div class="hb"><span>${d}<span class="sub">${esc(dxName(d))}</span></span><span class="t"><i style="width:${n/mx*100}%"></i></span><b class="num">${n}</b></div>`).join(''):`<p class="empty">${W('Belum ada nota.','No notes yet.')}</p>`}</div>
+ <div class="card"><div class="head"><div><h2>${W('Kualiti rekod','Record quality')}</h2><p>${W('Rawatan selesai yang ada nota konsultasi.','Finished visits with a consultation note.')}</p></div></div>
+  <div class="kpi"><b>${pc}%</b><small>${wn} ${W('daripada','of')} ${seen.length} ${W('pesakit ada nota','patients have a note')}</small></div>
+  <div class="hb"><span>${W('Lengkap','Complete')}</span><span class="t"><i style="width:${pc}%"></i></span><b class="num">${wn}</b></div>
+  <div class="hb"><span>${W('Tanda vital luar julat','Vitals out of range')}</span><span class="t"><i class="warn" style="width:${wn?fl/wn*100:0}%"></i></span><b class="num">${fl}</b></div>
+  <p class="note" style="margin-top:8px">${W('Lihat setiap pindaan di tab Log audit.','See every change in the Audit log tab.')}</p></div>`}
+
+/* ---------- dialogs ---------- */
+const dlg=$('#dlg');
+function openDlg(h){$('#dlgBody').innerHTML=h;if(!dlg.open)dlg.showModal()}
+const pop=sel=>{const e=$(sel);if(e){e.classList.remove('pop');void e.offsetWidth;e.classList.add('pop')}};
+const closeX=()=>`<button class="x" data-close aria-label="${W('Tutup','Close')}"><i class="ph ph-x"></i></button>`;
+function qr(s){let h=hash(s);const n=11;let r='';for(let y=0;y<n;y++)for(let x=0;x<n;x++){const corner=(x<3&&y<3)||(x>n-4&&y<3)||(x<3&&y>n-4);h=Math.imul(h^(x*31+y),2654435761)>>>0;if(corner?!(x%2===1&&(y%2===1)&&!((x===1||x===n-2)&&(y===1||y===n-2))):h%2)r+=`<rect x="${x}" y="${y}" width="1" height="1"/>`}return `<svg class="qr" viewBox="-1 -1 ${n+2} ${n+2}" fill="#1C1C1E">${r}</svg>`}
+function slip(no){const k=S.T.find(t=>t.no===no);if(!k)return;
+ openDlg(`<header><h2>${W('Tiket giliran','Queue ticket')}</h2>${closeX()}</header>
+ <div class="slip"><b>Klinik Kesihatan Taman Contoh</b><span>${L(SVC[k.svc])}</span><hr><span>${W('Nombor anda','Your number')}</span><span class="bn">${k.no}</span>${k.st==='w'?`<span>${ahead(k)} ${W('orang di hadapan','people ahead')} · ~${est(k)} min</span>`:stBadge(k.st)}<hr>
+ <span>${fD(TODAY)} · ${hm(k.reg)}</span><span>${esc(P(k.ic).n)}</span>${qr(k.no+k.ic)}<small>${W('Imbas untuk jejak giliran di telefon','Scan to follow your turn on your phone')}</small></div>
+ <div class="row"><button class="btn pri" data-close style="flex:1"><i class="ph ph-printer"></i>${W('Cetak (contoh)','Print (sample)')}</button></div>`)}
+
+/* ---------- toast ---------- */
+let tt;function toast(m){const e=$('#toast');e.innerHTML='<i class="ph ph-check-circle"></i>'+m;e.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('on'),2600)}
+
+/* ---------- simulation ---------- */
+const sr=rng(Date.now()%100000);
+let simT=null;
+function simStep(){inSim=true;try{simCore()}finally{inSim=false}refresh()}
+function simCore(){
+ S.clk+=1.5;
+ if(S.clk>16*60)S.clk=16*60;
+ if(sr()<.45){const ics=Object.keys(S.P).filter(ic=>!S.T.some(k=>k.ic===ic&&k.st!=='d'&&k.st!=='x'));const ic=ics[Math.floor(sr()*ics.length)];if(ic){const x=sr();const svc=x<.65?'A':x<.85?'B':'C';const inf=icInfo(ic);const k=issue(ic,svc,'wi',inf&&inf.age>=60?1:0,COMPL[svc][Math.floor(sr()*COMPL[svc].length)]);logA('reg',k.no)}}
+ const s=STN[Math.floor(sr()*STN.length)];const c=current(s);
+ if(c){const since=S.clk-(s.svc==='F'?c.fcall:c.call);if(since>=(s.svc==='F'?2:4))finish(s.id,s.svc!=='F'&&sr()<.8)}
+ if(!current(s))callNext(s.id);
+}
+function setSim(on){S.sim=on?1:0;clearInterval(simT);simT=on?setInterval(simStep,4500):null}
+function refresh(){const v=view();if(v==='bilik'&&document.activeElement?.closest?.('#consF')){shell();save();lastTv=S.calls.at(-1);return}if(v==='kaunter'){shell();const q=$('#qtable');if(q)q.innerHTML=qtable();const kp=$('main .g4');if(kp)kp.innerHTML=kpis();save()}else if(v==='portal'&&pstep!=='home'){shell();save()}else{const sc=$('#chatbox')?.scrollTop;render();if(v==='mesej'){const cb=$('#chatbox');if(cb)cb.scrollTop=cb.scrollHeight}}lastTv=S.calls.at(-1)}
+
+/* ---------- events ---------- */
+document.addEventListener('click',e=>{
+ const el=e.target.closest('button,a[data-p]');if(!el)return;const d=el.dataset;
+ if(d.lang){lang=d.lang;render();return}
+ if('close' in d){dlg.close();return}
+ if(el.id==='reset'){setSim(false);S=seed();cn={};af='all';pstep='home';pic=ME;bk={svc:'A',date:null,slot:null,c:''};kf='all';lastTv=S.calls.at(-1);render();toast(W('Data demo ditetapkan semula.','Demo data reset.'));return}
+ if(el.id==='fast'){S.clk=Math.min(16*60,S.clk+15);render();toast(W('Masa demo kini ','Demo time is now ')+hm(S.clk));return}
+ if(d.p){e.preventDefault();if(d.p==='slot'){const c=$('#b-c');if(c)bk.c=c.value}pstep=d.p;if(d.p==='book')bk={svc:bk.svc,date:null,slot:null,c:''};render();return}
+ if(d.bsvc){bk.svc=d.bsvc;const c=$('#b-c');if(c)bk.c=c.value;render();return}
+ if(d.bdate){bk.date=d.bdate;bk.slot=null;render();return}
+ if(d.bslot){bk.slot=d.bslot;render();return}
+ if('book' in d){const a={id:'TJ-'+(18200+S.A.length),ic:pic,svc:bk.svc,date:bk.date,slot:bk.slot,st:'tempah',c:bk.c?{ms:bk.c,en:bk.c}:SVC[bk.svc],via:'portal'};S.A.push(a);logA('book',a.id,{},'pesakit');send(P(pic).ph,'book',{id:a.id,svc:a.svc,date:a.date,slot:a.slot});pstep='done';render();toast(W('Tempahan disahkan.','Booking confirmed.'));return}
+ if(d.pcheck){const k=checkIn(d.pcheck);if(k){logA('chk',k.no,{a:d.pcheck},'pesakit');render();pop('#mylive .bn');toast(W(`Nombor giliran anda ${k.no}.`,`Your queue number is ${k.no}.`))}return}
+ if(d.pcancel){const a=S.A.find(x=>x.id===d.pcancel);if(a){a.st='batal';logA('cancel',a.id,{},'pesakit');render();toast(W('Temujanji dibatalkan. Slot dibuka semula.','Appointment cancelled. The slot is open again.'))}return}
+ if(d.kcheck){const k=checkIn(d.kcheck);if(k){logA('chk',k.no,{a:d.kcheck},'kaunter');render();slip(k.no)}return}
+ if(d.kf){kf=d.kf;render();return}
+ if(d.slip){slip(d.slip);return}
+ if(d.stn){stn=d.stn;render();return}
+ if('next' in d){const k=callNext(stn);if(k){render();pop('.now .bn');toast(W(`${k.no} dipanggil ke ${L(stnOf(stn))}.`,`${k.no} called to ${L(stnOf(stn))}.`))}return}
+ if('recall' in d){recall(stn);render();toast(W('Dipanggil semula.','Called again.'));return}
+ if(d.fin){const k0=current(stnOf(stn));const miss=k0&&stnOf(stn).svc!=='F'&&!S.R[k0.no];finish(stn,d.fin==='f');render();toast(miss?W('Selesai. Nota konsultasi tidak disimpan.','Done. No consultation note was saved.'):d.fin==='f'?W('Dihantar ke barisan farmasi.','Sent to the pharmacy queue.'):W('Selesai.','Done.'));return}
+ if('ns' in d){noShow(stn);render();toast(W('Ditanda tidak hadir.','Marked as no-show.'));return}
+ if('tvfull' in d){tvFull=!tvFull;try{if(tvFull)document.documentElement.requestFullscreen?.().catch(()=>{});else if(document.fullscreenElement)document.exitFullscreen()}catch(x){}render();return}
+ if('snd' in d){snd=!snd;if(snd){chime()}render();return}
+ if(d.af){af=d.af;render();return}
+ if('acsv' in d){auditCsv();toast(W('Log audit dimuat turun.','Audit log downloaded.'));return}
+ if('cnfill' in d){const k=current(stnOf(stn));if(k){cn[k.no]=sampleRec(k);render()}return}
+ if('sim' in d){setSim(!S.sim);render();toast(S.sim?W('Simulasi bermula. Giliran bergerak sendiri.','Simulation started. The queue moves by itself.'):W('Simulasi dihentikan.','Simulation stopped.'));return}
+});
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&tvFull){tvFull=false;render()}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&tvFull){tvFull=false;render()}});
+dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
+$('#role').addEventListener('change',e=>{role=e.target.value;if(role==='farmasi'&&stnOf(stn).svc!=='F')stn='f1';if(role==='doktor'&&stnOf(stn).svc==='F')stn='b1';const h=ROLES[role].home;if(location.hash!=='#'+h)location.hash=h;else render();toast(W('Anda kini ','You are now ')+L(ROLES[role]))});
+document.addEventListener('change',e=>{const el=e.target;
+ if(el.id==='sndB'){snd=el.checked;if(snd)chime();return}
+ if(el.dataset.tpl){S.tpl[el.dataset.tpl]=el.checked?1:0;logA('tpl','',{k:el.dataset.tpl,on:el.checked?1:0},'admin');save();toast(L(TPL[el.dataset.tpl])+': '+(el.checked?W('hidup','on'):W('mati','off')));return}
+ if(el.id==='chatSel'){chatPh=el.value;render();const cb=$('#chatbox');if(cb)cb.scrollTop=cb.scrollHeight}
+});
+document.addEventListener('input',e=>{const el=e.target;
+ if(el.dataset.cn){const k=current(stnOf(stn));if(k){const c=cn[k.no]=cn[k.no]||{...(S.R[k.no]||{})};c[el.dataset.cn]=el.value}return}
+ if(el.id==='l-ic'||el.id==='w-ic'){const pos=el.value.length;el.value=icFmt(el.value)}
+ if(el.id==='w-ic'){const ic=el.value;const p=S.P[ic];const inf=icInfo(ic);const h=$('#w-hint');
+  if(p){$('#w-n').value=p.n;$('#w-ph').value=p.ph;if(inf&&inf.age>=60)$('#w-pri').value='1';h.className='hint';h.innerHTML=W(`Pesakit berdaftar: <b>${esc(p.n)}</b>, ${inf?inf.age+' tahun':''}.`,`Registered patient: <b>${esc(p.n)}</b>, ${inf?inf.age+' years':''}.`)}
+  else if(ic.length===14){h.className=inf?'hint':'hint bad';h.textContent=inf?W(`Pesakit baru. Umur ${inf.age}, ${inf.male?'lelaki':'perempuan'}. Isi nama dan telefon.`,`New patient. Age ${inf.age}, ${inf.male?'male':'female'}. Fill in name and phone.`):W('Nombor MyKad tidak sah.','Not a valid MyKad number.');if(inf&&inf.age>=60)$('#w-pri').value='1'}}
+});
+document.addEventListener('submit',e=>{e.preventDefault();const f=e.target;
+ if(f.id==='consF'){const k=current(stnOf(stn));if(!k)return;const g=n=>f.querySelector(`[data-cn="${n}"]`).value.trim();
+  const r={bp:g('bp'),pulse:g('pulse'),temp:g('temp'),wt:g('wt'),spo2:g('spo2'),dx:g('dx'),note:g('note'),rx:g('rx'),u:stnOf(stn).who,at:Math.floor(S.clk)};
+  if(!r.dx&&!r.note&&!r.bp){toast(W('Isi sekurang-kurangnya diagnosis atau nota.','Fill in at least a diagnosis or a note.'));return}
+  const ed=!!S.R[k.no];S.R[k.no]=r;delete cn[k.no];logA('note',k.no,{dx:r.dx,ed:ed?1:0},null,stn);render();pop('#consF .hint');toast(ed?W('Nota dikemas kini. Pindaan direkod dalam log audit.','Note updated. The change is in the audit log.'):W('Nota konsultasi disimpan.','Consultation note saved.'));return}
+ if(f.id==='loginF'){const ic=icFmt($('#l-ic').value);if(!icInfo(ic)){const h=$('#l-hint');h.className='hint bad';h.textContent=W('Nombor MyKad tidak sah. Format: 12 digit, cth. 900215-14-5524.','Not a valid MyKad number. Format: 12 digits, e.g. 900215-14-5524.');return}pic=ic;pstep=S.P[ic]?'home':'new';render();return}
+ if(f.id==='regF'){const n=$('#r-n').value.trim(),ph=$('#r-ph').value.trim();if(!n||!ph)return;S.P[pic]={n,ph};pstep='home';render();toast(W('Pendaftaran berjaya.','Registration complete.'));return}
+ if(f.id==='wiF'){const ic=icFmt($('#w-ic').value);const n=$('#w-n').value.trim(),ph=$('#w-ph').value.trim();
+  if(!icInfo(ic)||!n){toast(W('Isi MyKad yang sah dan nama.','Enter a valid MyKad and name.'));return}
+  if(S.T.some(k=>k.ic===ic&&['w','c','f','fc'].includes(k.st))){toast(W('Pesakit ini sudah dalam giliran.','This patient is already in the queue.'));return}
+  S.P[ic]={n,ph:ph||S.P[ic]?.ph||''};const c=$('#w-c').value.trim();
+  const k=issue(ic,$('#w-svc').value,'wi',$('#w-pri').value,c?{ms:c,en:c}:{ms:'—',en:'—'});logA('reg',k.no,{},'kaunter');render();slip(k.no);return}
+});
+addEventListener('hashchange',()=>{if(dlg.open)dlg.close();if(view()!=='tv'&&tvFull)tvFull=false;render();scrollTo({top:0,behavior:'instant'})});
+addEventListener('storage',e=>{if(e.key!==KEY||!e.newValue)return;try{const p=JSON.parse(e.newValue);S=p.S;refresh();const l=S.calls.at(-1);if(view()==='tv'&&l)announce(l.no,l.room)}catch(x){}});
+
+/* live clock: demo time moves in real time while the page is open */
+let lastReal=Date.now(),lastMin=Math.floor(S.clk);
+setInterval(()=>{const now=Date.now();S.clk=Math.min(16*60+30,S.clk+(now-lastReal)/60000);lastReal=now;if(Math.floor(S.clk)!==lastMin){lastMin=Math.floor(S.clk);tickClock();if(['tv','papan','bilik'].includes(view()))refresh();else save()}},5000);
+
+addEventListener('claude:export',e=>e.detail.setRows('#qtable',S.T.map(k=>({No:k.no,Patient:P(k.ic).n,Service:SVC[k.svc].en,Registered:hm(k.reg),Status:STL[k.st].en}))));
+window.claude?.hot?.snapshot?.(()=>({S,lang,role,pic,stn}));
+const start=d=>{if(d&&d.S&&d.S.log){S=d.S;lang=d.lang||lang;role=d.role||role;pic=d.pic||pic;stn=d.stn||stn}lastTv=S.calls.at(-1);if(S.sim)setSim(true);render()};
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+<script src="/pwa.js" defer></script>
+</body>
+</html>

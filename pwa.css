@@ -1,0 +1,80 @@
+/* Giliran Sihat: app (PWA) layer. Loaded after the main styles in index.html.
+   Phone layout (<=640px): slim top bar, bottom tab bar, "Lagi" sheet, install hint. */
+:root{--sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px);--sal:env(safe-area-inset-left,0px);--sar:env(safe-area-inset-right,0px);--tabh:62px}
+html{overscroll-behavior-y:none}
+button,a,select,label{touch-action:manipulation}
+#gsTab,#gsMore,#gsInstall{display:none}
+/* standalone (opened from the home screen icon) */
+body.gs-app{overscroll-behavior:none}
+body.gs-app .side-nav,body.gs-app #gsTab,body.gs-app .lnk,body.gs-app .seg{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+
+@media(max-width:640px){
+ .app{padding:calc(var(--sat) + 6px) calc(var(--sar) + 10px) calc(var(--tabh) + var(--sab) + 18px) calc(var(--sal) + 10px)}
+ .side-nav{flex-direction:row;align-items:center;justify-content:space-between;padding:8px 10px;border-radius:18px;gap:8px}
+ .side-nav .brand b{font-size:19px}
+ .side-nav .tiles,.side-nav .promo{display:none}
+ .side-nav .tools{border:0;padding:0;display:flex;flex-wrap:nowrap}
+ .side-nav .tools>:not(#clock){display:none}
+ #clock{min-height:36px;padding:0;font-size:13px}#clock .ic{display:none}
+ #clock .clock{background:#fff;border-radius:99px;padding:6px 11px;box-shadow:var(--shadow)}
+ .toast{bottom:calc(var(--tabh) + var(--sab) + 14px)}
+ body.gs-inst .toast{bottom:calc(var(--tabh) + var(--sab) + 100px)}
+ dialog{max-height:calc(100dvh - var(--sat) - var(--sab) - 24px)}
+
+ /* bottom tab bar */
+ #gsTab{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));position:fixed;z-index:15;left:0;right:0;bottom:0;
+  padding:6px calc(var(--sar) + 6px) calc(var(--sab) + 6px) calc(var(--sal) + 6px);
+  background:#F4F4F5e6;-webkit-backdrop-filter:blur(18px) saturate(1.4);backdrop-filter:blur(18px) saturate(1.4);border-top:1px solid #0000000f}
+ #gsTab a,#gsTab button{position:relative;display:grid;justify-items:center;align-content:center;gap:2px;min-height:50px;border:0;background:none;border-radius:14px;
+  color:var(--mute);text-decoration:none;font-size:11px;font-weight:600;line-height:1.1;padding:4px 0;transition:transform 160ms var(--ease-out),color 150ms ease}
+ #gsTab i{font-size:24px;transition:transform 200ms var(--ease-out)}
+ #gsTab [aria-current=page],#gsTab button[aria-expanded=true]{color:var(--ink)}
+ #gsTab [aria-current=page]::before{content:"";position:absolute;top:-6px;left:30%;right:30%;height:3px;border-radius:0 0 3px 3px;background:var(--ink)}
+ #gsTab a:active,#gsTab button:active{transform:scale(.92)}
+ #gsTab .badge{position:absolute;top:2px;left:calc(50% + 6px);font-size:10px;line-height:16px;padding:0 5px}
+
+ /* "Lagi" sheet */
+ #gsMore{display:block;position:fixed;inset:0;z-index:30;visibility:hidden;pointer-events:none}
+ #gsMore.on{visibility:visible;pointer-events:auto}
+ #gsMore .scrim{position:absolute;inset:0;background:#1c1c1e66;opacity:0;transition:opacity 220ms ease}
+ #gsMore.on .scrim{opacity:1}
+ #gsMore .sheet{position:absolute;left:0;right:0;bottom:0;max-height:calc(100dvh - var(--sat) - 30px);overflow:auto;overscroll-behavior:contain;
+  background:var(--bg);border-radius:26px 26px 0 0;padding:8px calc(var(--sar) + 16px) calc(var(--sab) + 18px) calc(var(--sal) + 16px);
+  transform:translateY(105%);transition:transform 300ms var(--ease-out);display:grid;gap:12px;box-shadow:0 -20px 40px -20px #00000059}
+ #gsMore.on .sheet{transform:none}
+ #gsMore .grab{width:40px;height:5px;border-radius:9px;background:#0000002e;margin:4px auto 2px}
+ #gsMore h3{font-family:var(--serif);font-weight:500;font-size:20px}
+ #gsMore .grp{background:var(--card);border-radius:18px;box-shadow:var(--shadow);overflow:hidden}
+ #gsMore .row{display:flex;flex-wrap:nowrap;align-items:center;gap:12px;width:100%;min-height:52px;padding:8px 14px;border:0;background:none;color:var(--ink);text-decoration:none;font-size:15px;text-align:start}
+ #gsMore label.row{display:flex;white-space:nowrap;font-size:15px;color:var(--ink);font-weight:400}
+ #gsMore .row+.row{border-top:1px solid var(--line)}
+ #gsMore .row>i:first-child{font-size:20px;width:24px;text-align:center}
+ #gsMore .row .sp{margin-inline-start:auto;color:var(--mute);font-size:14px}
+ #gsMore .row[aria-current=page]{font-weight:700}
+ #gsMore .row select{width:auto;min-height:36px;padding:4px 10px;margin-inline-start:auto;border-radius:99px;font-size:16px}
+ #gsMore .seg2{margin-inline-start:auto;display:flex;background:var(--soft);border-radius:99px;padding:3px}
+ #gsMore .seg2 button{border:0;background:none;border-radius:99px;min-height:32px;padding:4px 14px;font-weight:600;color:var(--mute)}
+ #gsMore .seg2 button[aria-pressed=true]{background:#fff;color:var(--ink);box-shadow:0 1px 3px #0000001f}
+ #gsMore .fine{font-size:12px;color:var(--mute);padding:0 4px}
+ body.gs-sheet{overflow:hidden}
+
+ /* install hint (only in the browser, never inside the installed app) */
+ #gsInstall.on{display:flex;position:fixed;z-index:14;left:calc(var(--sal) + 10px);right:calc(var(--sar) + 10px);bottom:calc(var(--tabh) + var(--sab) + 12px);
+  gap:12px;align-items:center;padding:12px 12px 12px 14px;border-radius:20px;background:var(--tile);color:#fff;box-shadow:0 18px 40px -16px #000000a0;animation:gsUp 360ms var(--ease-out)}
+ #gsInstall img{width:42px;height:42px;border-radius:11px;flex:none}
+ #gsInstall p{font-size:13px;line-height:1.35;color:#E5E5EA}#gsInstall b{color:#fff;display:block;font-size:14px}
+ #gsInstall .ios{display:inline-flex;vertical-align:-3px;font-size:16px}
+ #gsInstall .go{border:0;border-radius:99px;background:#fff;color:var(--ink);font-weight:700;min-height:38px;padding:0 14px;flex:none}
+ #gsInstall .x{background:#ffffff1f;color:#fff;width:34px;height:34px;font-size:15px}
+ @keyframes gsUp{from{opacity:0;translate:0 16px}}
+
+ body.tvmode #gsTab,body.tvmode #gsInstall{display:none!important}
+ /* room actions: full-width main button, the rest as icon tiles three across */
+ .now .row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+ .now .row>.btn{min-width:0;flex-direction:column;gap:4px;white-space:normal;line-height:1.15;text-align:center;padding:10px 6px;min-height:66px;border-radius:18px;font-size:13px}
+ .now .row>.btn i{font-size:20px}
+ .now .row>.btn.ok{grid-column:1/-1;flex-direction:row;gap:8px;min-height:52px;border-radius:99px;font-size:15px}
+ /* portal reads as the app itself on a phone */
+ .portal-wrap{gap:14px}
+}
+@media(max-width:640px) and (prefers-reduced-motion:reduce){#gsMore .sheet,#gsMore .scrim{transition:none}#gsInstall.on{animation:none}}

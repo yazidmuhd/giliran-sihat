@@ -1,0 +1,27 @@
+{
+  "name": "Giliran Sihat",
+  "short_name": "Giliran Sihat",
+  "description": "Demo sistem giliran dan temujanji klinik oleh AR EENERGY. Data contoh sahaja.",
+  "id": "/",
+  "start_url": "/?src=app",
+  "scope": "/",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "any",
+  "lang": "ms",
+  "dir": "ltr",
+  "background_color": "#E6E6E8",
+  "theme_color": "#E6E6E8",
+  "categories": ["health", "medical", "productivity"],
+  "icons": [
+    { "src": "/icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" },
+    { "src": "/icons/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ],
+  "shortcuts": [
+    { "name": "Portal pesakit", "short_name": "Portal", "url": "/?src=app#portal", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Kaunter", "short_name": "Kaunter", "url": "/?src=app#kaunter", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Paparan TV", "short_name": "TV", "url": "/?src=app#tv", "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }] }
+  ]
+}
