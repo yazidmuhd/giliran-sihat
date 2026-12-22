@@ -307,7 +307,8 @@ body.tvmode .side-nav{display:none}body.tvmode .app{display:block;max-width:none
 <script>
 {
 /* ---------- constants ---------- */
-const TODAY='2026-12-18';
+/* Tarikh sebenar. Klinik tutup hari Ahad, jadi demo guna hari Sabtu sebelumnya. */
+const TODAY=(()=>{const d=new Date();if(d.getDay()===0)d.setDate(d.getDate()-1);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')})();
 const OPEN=480, CLOSE_WD=17*60, CLOSE_SAT=13*60;
 const KEY='giliran-sihat-v1';
 const W=(ms,en)=>lang==='ms'?ms:en;
@@ -373,10 +374,11 @@ const fDs=s=>{const d=pd(s);return `${d.getUTCDate()} ${MONTHS[lang][d.getUTCMon
 const mins=n=>{n=Math.max(0,Math.round(n));return n<60?n+' min':Math.floor(n/60)+W(' j ',' h ')+(n%60)+' min'};
 const icFmt=s=>{const d=String(s).replace(/\D/g,'').slice(0,12);return d.length>8?d.slice(0,6)+'-'+d.slice(6,8)+'-'+d.slice(8):d.length>6?d.slice(0,6)+'-'+d.slice(6):d};
 const icMask=s=>s.slice(0,6)+'-**-**'+s.slice(-2);
-function icInfo(ic){const d=ic.replace(/\D/g,'');if(d.length!==12)return null;const yy=+d.slice(0,2),mm=+d.slice(2,4),dd=+d.slice(4,6);if(mm<1||mm>12||dd<1||dd>31)return null;const y=yy>26?1900+yy:2000+yy;const age=2026-y-((mm>12||(mm===12&&dd>18))?1:0);return {age,male:+d[11]%2===1}}
+function icInfo(ic){const d=ic.replace(/\D/g,'');if(d.length!==12)return null;const yy=+d.slice(0,2),mm=+d.slice(2,4),dd=+d.slice(4,6);if(mm<1||mm>12||dd<1||dd>31)return null;const [ty,tm,td]=TODAY.split('-').map(Number);const y=yy>ty%100?1900+yy:2000+yy;const age=ty-y-((mm>tm||(mm===tm&&dd>td))?1:0);return {age,male:+d[11]%2===1}}
 const hash=s=>{let h=2166136261;for(const c of s)h=Math.imul(h^c.charCodeAt(0),16777619);return h>>>0};
 function rng(seed){return ()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 const isOpen=s=>dow(s)!==0;
+const addO=(s,n)=>{let d=addD(s,n);while(!isOpen(d))d=addD(d,1);return d};
 const closeOf=s=>dow(s)===6?CLOSE_SAT:CLOSE_WD;
 
 /* ---------- seed ---------- */
@@ -426,9 +428,9 @@ function seed(){
  later.forEach((ic,i)=>{const svc='AABACBAA'[i];S.A.push({id:aid(),ic,svc,date:TODAY,slot:hm(9*60+40+i*20),st:i===5?'batal':'tempah',c:COMPL[svc][i%COMPL[svc].length],via:i%3?'portal':'kaunter'})});
  S.A.push({id:aid(),ic:pts[pi+8],svc:'A',date:TODAY,slot:'08:40',st:'tempah',c:COMPL.A[3],via:'portal'});
  S.A.push({id:aid(),ic:ME,svc:'A',date:TODAY,slot:'09:40',st:'tempah',c:COMPL.A[1],via:'portal'});
- S.A.push({id:aid(),ic:ME,svc:'C',date:addD(TODAY,6),slot:'10:20',st:'tempah',c:COMPL.C[1],via:'portal'});
- S.A.push({id:aid(),ic:pts[3],svc:'B',date:addD(TODAY,3),slot:'08:40',st:'tempah',c:COMPL.B[0],via:'portal'});
- S.A.push({id:aid(),ic:pts[9],svc:'A',date:addD(TODAY,4),slot:'11:00',st:'tempah',c:COMPL.A[3],via:'kaunter'});
+ S.A.push({id:aid(),ic:ME,svc:'C',date:addO(TODAY,6),slot:'10:20',st:'tempah',c:COMPL.C[1],via:'portal'});
+ S.A.push({id:aid(),ic:pts[3],svc:'B',date:addO(TODAY,3),slot:'08:40',st:'tempah',c:COMPL.B[0],via:'portal'});
+ S.A.push({id:aid(),ic:pts[9],svc:'A',date:addO(TODAY,4),slot:'11:00',st:'tempah',c:COMPL.A[3],via:'kaunter'});
  /* sample messages for me */
  const myA=S.A.find(a=>a.ic===ME&&a.date===TODAY);
  S.M.push({ph:P[ME].ph,d:addD(TODAY,-5),m:20*60+14,k:'book',x:{id:myA.id,svc:'A',date:TODAY,slot:'09:40'}});
@@ -454,9 +456,9 @@ function seed(){
 
 /* ---------- state ---------- */
 let S,lang='ms',role='pesakit',pic=ME,pstep='home',bk={svc:'A',date:null,slot:null,c:''},stn='b1',kf='all',chatPh=null,snd=false,lastTv=null,tvFull=false,cn={},af='all',inSim=false;
-try{const raw=localStorage.getItem(KEY);if(raw){const p=JSON.parse(raw);S=p.S;lang=p.lang||lang;role=p.role||role;pic=p.pic||pic;stn=p.stn||stn}}catch(e){}
+try{const raw=localStorage.getItem(KEY);if(raw){const p=JSON.parse(raw);if(p.day===TODAY)S=p.S;lang=p.lang||lang;role=p.role||role;pic=p.pic||pic;stn=p.stn||stn}}catch(e){}
 if(!S||!S.T||!S.log)S=seed();
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({S,lang,role,pic,stn}))}catch(e){}};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({day:TODAY,S,lang,role,pic,stn}))}catch(e){}};
 const P=ic=>S.P[ic]||{n:'—',ph:''};
 const stnOf=id=>STN.find(s=>s.id===id);
 const SL=s=>L(s);

@@ -1,6 +1,6 @@
 /* Giliran Sihat service worker: works offline after the first visit.
    Bump VERSION whenever index.html, pwa.css or pwa.js change. */
-const VERSION = 'gs-2026-12-20b';
+const VERSION = 'gs-2026-12-22a';
 const SHELL = [
   '/', '/index.html', '/pwa.css', '/pwa.js', '/manifest.webmanifest',
   '/icons/icon.svg', '/icons/icon-192.png', '/icons/icon-512.png',
