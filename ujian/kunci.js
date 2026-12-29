@@ -14,6 +14,11 @@ const T={html:'text/html',js:'text/javascript',css:'text/css',svg:'image/svg+xml
  delete process.env.DEMO_PASSWORD;
  for(const p of semua)ok((await g(p)).status===401,'tanpa pemboleh ubah mesti terkunci: '+p);
  for(const k of ['','undefined',KATA])ok(!(await hantar('/',k)).headers.get('set-cookie'),'tanpa pemboleh ubah tiada kuki: '+k);
+ // Suis DEMO_LOCK: hanya 'off' membuka demo, sama ada kata laluan ditetapkan atau tidak.
+ for(const kata of ['',KATA]){process.env.DEMO_PASSWORD=kata;
+  process.env.DEMO_LOCK='off';for(const p of LAMAN){const r=await g(p);ok(r.status===200,'suis off mesti membuka: '+p)}
+  for(const v of ['','on','OFF','0','false']){process.env.DEMO_LOCK=v;ok((await g('/')).status===401,'hanya off membuka: '+v)}
+  delete process.env.DEMO_LOCK;ok((await g('/')).status===401,'tanpa suis mesti terkunci')}
  process.env.DEMO_PASSWORD=KATA;
  for(const p of semua){const r=await g(p),t=await r.text();ok(r.status===401,'terkunci: '+p);ok(!t.includes(KATA),'kata laluan bocor: '+p);ok(r.headers.get('cache-control')==='no-store','tidak boleh disimpan: '+p)}
  for(const k of ['',KATA+'x',KATA.slice(0,-1),KATA.toUpperCase(),'x'.repeat(5000)]){const r=await hantar('/',k);ok(r.status===401&&!r.headers.get('set-cookie'),'kata laluan salah diterima: '+k.slice(0,20))}

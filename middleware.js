@@ -1,6 +1,7 @@
 // Kunci kata laluan untuk demo Giliran Sihat. Dijalankan sebelum mana-mana fail laman dihantar.
 // Kata laluan TIDAK disimpan di sini. Ia dibaca daripada pemboleh ubah persekitaran DEMO_PASSWORD di Vercel.
 // Jika pemboleh ubah itu tiada, demo kekal terkunci. Ujian: ujian/kunci.js
+// Suis: DEMO_LOCK=off di Vercel membuka demo tanpa kata laluan. Nilai lain, atau tiada nilai, bermakna terkunci.
 const SW_PADAM = "self.addEventListener('install',()=>self.skipWaiting());self.addEventListener('activate',e=>e.waitUntil((async()=>{for(const k of await caches.keys())await caches.delete(k);await self.registration.unregister()})()))";
 const HARI = 7, NAMA = '__Host-giliran-sihat-demo', LAMBAT = 700, MAKS = 200;
 const enc = new TextEncoder();
@@ -36,6 +37,7 @@ const kepala = (tambah = {}) => ({ 'Cache-Control': 'no-store', 'X-Robots-Tag': 
 const terus = () => new Response(null, { headers: { 'x-middleware-next': '1' } });
 
 export default async function middleware(request) {
+  if (process.env.DEMO_LOCK === 'off') return new Response(null, { headers: { 'x-middleware-next': '1', 'X-Robots-Tag': 'noindex, nofollow' } });
   const url = new URL(request.url), rahsia = process.env.DEMO_PASSWORD || '';
   if (rahsia && await tiketSah(request.headers.get('cookie'), rahsia)) return terus();
   // Ikon dan manifest tidak rahsia, dan telefon memintanya tanpa kuki semasa memasang aplikasi.
